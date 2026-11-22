@@ -585,7 +585,7 @@ The fuzzy operator $\leqslantS$ is defined as:
 \begin{align}
 	\left(x_{\relS(p_{x})} \leqslantS y_{\relS(p_{y})}\right) = 
 	\begin{cases}
-		1 & x \leqslant y \\
+		1 & : x \leqslant y \\
 		\left(x_{\relS(p_{x})} \eqS y_{\relS(p_{y})}\right) & : \  x > y 		
 	\end{cases}.
 	\label{eq:leqslantS}
@@ -906,8 +906,8 @@ In our approach, the granules are represented as extensional fuzzy numbers.
  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
  		\STATE $i,j \gets $ \CALL{FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, r, \xi$} \COMMENT{$O(\nGranula^2)$}\label{alg:MojAlg:closest}
- 		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$}
- 		\STATE $\wC \gets [\,]$ \COMMENT{and a new column $\wC$ for the distance matrix $\mDistance$} 
+ 		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$ \ldots}
+ 		\STATE $\wC \gets [\,]$ \COMMENT{\ldots\ and a new column $\wC$ for the distance matrix $\mDistance$} 
  		\FOR{each granule $\Granula$ in $\zGranula$}
  		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], r, \xi$} \label{alg:MojAlg:aggregation}
  		\ENDFOR
@@ -1184,7 +1184,8 @@ Each data item $\wX_i$ is assigned to the $j$-th granule such that the value of 
 	\REQUIRE $\wEtykieta_{\Granula}$: array of $\nGranula$ labels elaborated for granules
 	\REQUIRE $\mClusterMembership$: cluster membership matrix of the FCM algorithm 
 
-	\STATE $\wEtykieta_{\X} \gets \varnothing$ \COMMENT{empty array of $\nX$ labels for data points}
+	\STATE $\wEtykieta_{\X} \gets$ \textbf{array} $1 .. \nX$ \textbf{of} $\varnothing$ \COMMENT{array for data labels}
+%	\STATE $\wEtykieta_{\X} \gets \varnothing$ \COMMENT{empty array of $\nX$ labels for data points}
 	\FOR{each data item $\wX \in \zX$} 
 	\STATE $\Granula \gets$ granule to which $\wX$ has the highest membership in $\mClusterMembership$
 	\STATE $\wEtykieta_{\X}[\wX] \gets \wEtykieta_{\Granula}[\Granula]$ \COMMENT{granule's label becomes the point's label}
@@ -1303,17 +1304,15 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 	\label{id:tab:acc-sl-strict}
 	\begin{tabular}{lcccc}
 		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.9899 & 0.9989 & 0.9870 & 0.9737 \\
-		\circles\ & 1.0000 & 0.9989 & 0.9989 & 0.9974 \\
-		\corners\ & 1.0000 & 0.9303 & 0.9493 & 0.9710 \\
-		\crescents\ & 1.0000 & 0.9945 & 0.9890 & 0.9941 \\
-		\laguna\ & 0.9125 & 0.9887 & 0.9942 & 0.9849 \\
-		\spheres\ & 1.0000 & 0.9754 & 0.9915 & 0.9979 \\
-		\bottomrule
+		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+		(lr){3-5}
+		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+		\blobs\                  &            0.9899            & 0.9989 & 0.9870 &       0.9737        \\
+		\circles\                &            1.0000            & 0.9989 & 0.9989 &       0.9974        \\
+		\corners\                &            1.0000            & 0.9303 & 0.9493 &       0.9710        \\
+		\crescents\              &            1.0000            & 0.9945 & 0.9890 &       0.9941        \\
+		\laguna\                 &            0.9125            & 0.9887 & 0.9942 &       0.9849        \\
+		\spheres\                &            1.0000            & 0.9754 & 0.9915 &       0.9979        \\ \bottomrule
 	\end{tabular}
 \end{table}
 
@@ -1323,17 +1322,15 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 	\label{id:tab:rec-sl-strict}
 	\begin{tabular}{lcccc}
 		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.8333 & 0.9917 & 0.8765 & 0.7463 \\
-		\circles\ & 1.0000 & 0.9947 & 0.9982 & 0.9965 \\
-		\corners\ & 1.0000 & 0.9303 & 0.9493 & 0.9710 \\
-		\crescents\ & 1.0000 & 0.9945 & 0.9890 & 0.9941 \\
-		\laguna\ & 0.7084 & 0.9791 & 0.9828 & 0.9577 \\
-		\spheres\ & 1.0000 & 0.9044 & 0.9634 & 0.9904 \\
-		\bottomrule
+		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+		(lr){3-5}
+		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+		\blobs\                  &            0.8333            & 0.9917 & 0.8765 &       0.7463        \\
+		\circles\                &            1.0000            & 0.9947 & 0.9982 &       0.9965        \\
+		\corners\                &            1.0000            & 0.9303 & 0.9493 &       0.9710        \\
+		\crescents\              &            1.0000            & 0.9945 & 0.9890 &       0.9941        \\
+		\laguna\                 &            0.7084            & 0.9791 & 0.9828 &       0.9577        \\
+		\spheres\                &            1.0000            & 0.9044 & 0.9634 &       0.9904        \\ \bottomrule
 	\end{tabular}
 \end{table}  
 
@@ -1343,17 +1340,15 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 	\label{id:tab:prec-sl-strict}
 	\begin{tabular}{lcccc}
 		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.8295 & 0.9902 & 0.8692 & 0.7301 \\
-		\circles\ & 1.0000 & 0.9974 & 0.9994 & 0.9961 \\
-		\corners\ & 1.0000 & 0.9375 & 0.9571 & 0.9747 \\
-		\crescents\ & 1.0000 & 0.9968 & 0.9937 & 0.9968 \\
-		\laguna\ & 0.8375 & 0.9840 & 0.9905 & 0.9749 \\
-		\spheres\ & 1.0000 & 0.8983 & 0.9605 & 0.9895 \\
-		\bottomrule
+		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+		(lr){3-5}
+		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+		\blobs\                  &            0.8295            & 0.9902 & 0.8692 &       0.7301        \\
+		\circles\                &            1.0000            & 0.9974 & 0.9994 &       0.9961        \\
+		\corners\                &            1.0000            & 0.9375 & 0.9571 &       0.9747        \\
+		\crescents\              &            1.0000            & 0.9968 & 0.9937 &       0.9968        \\
+		\laguna\                 &            0.8375            & 0.9840 & 0.9905 &       0.9749        \\
+		\spheres\                &            1.0000            & 0.8983 & 0.9605 &       0.9895        \\ \bottomrule
 	\end{tabular}
 \end{table}  
 
@@ -1363,17 +1358,15 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 	\label{id:tab:acc-cl-strict}
 	\begin{tabular}{lcccc}
 		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.7261 & 0.9912 & 0.8891 & 0.7523 \\
-		\circles\ & 0.5620 & 0.5733 & 0.5696 & 0.5645 \\
-		\corners\ & 0.5265 & 0.5145 & 0.5152 & 0.5232 \\
-		\crescents\ & 0.7986 & 0.8012 & 0.7945 & 0.7937 \\
-		\laguna\ & 0.4508 & 0.4618 & 0.4638 & 0.4613 \\
-		\spheres\ & 0.5852 & 0.7081 & 0.7079 & 0.7071 \\
-		\bottomrule
+		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+		(lr){3-5}
+		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+		\blobs\                  &            0.7261            & 0.9912 & 0.8891 &       0.7523        \\
+		\circles\                &            0.5620            & 0.5733 & 0.5696 &       0.5645        \\
+		\corners\                &            0.5265            & 0.5145 & 0.5152 &       0.5232        \\
+		\crescents\              &            0.7986            & 0.8012 & 0.7945 &       0.7937        \\
+		\laguna\                 &            0.4508            & 0.4618 & 0.4638 &       0.4613        \\
+		\spheres\                &            0.5852            & 0.7081 & 0.7079 &       0.7071        \\ \bottomrule
 	\end{tabular}
 \end{table}  
 
@@ -1383,17 +1376,15 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 	\label{id:tab:rec-cl-strict}
 	\begin{tabular}{lcccc}
 		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.7825 & 0.9923 & 0.8930 & 0.8011 \\
-		\circles\ & 0.4900 & 0.4944 & 0.4947 & 0.4973 \\
-		\corners\ & 0.5265 & 0.5145 & 0.5152 & 0.5232 \\
-		\crescents\ & 0.7986 & 0.8012 & 0.7945 & 0.7937 \\
-		\laguna\ & 0.5447 & 0.5423 & 0.5518 & 0.5483 \\
-		\spheres\ & 0.5473 & 0.4132 & 0.4091 & 0.4094 \\
-		\bottomrule
+		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+		(lr){3-5}
+		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+		\blobs\                  &            0.7825            & 0.9923 & 0.8930 &       0.8011        \\
+		\circles\                &            0.4900            & 0.4944 & 0.4947 &       0.4973        \\
+		\corners\                &            0.5265            & 0.5145 & 0.5152 &       0.5232        \\
+		\crescents\              &            0.7986            & 0.8012 & 0.7945 &       0.7937        \\
+		\laguna\                 &            0.5447            & 0.5423 & 0.5518 &       0.5483        \\
+		\spheres\                &            0.5473            & 0.4132 & 0.4091 &       0.4094        \\ \bottomrule
 	\end{tabular}
 \end{table}  
 
@@ -1403,17 +1394,15 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 	\label{id:tab:prec-cl-strict}
 	\begin{tabular}{lcccc}
 		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.6054 & 0.9861 & 0.8400 & 0.6606 \\
-		\circles\ & 0.4881 & 0.4917 & 0.4925 & 0.4963 \\
-		\corners\ & 0.4956 & 0.4844 & 0.4832 & 0.4912 \\
-		\crescents\ & 0.8372 & 0.8280 & 0.8195 & 0.8162 \\
-		\laguna\ & 0.3984 & 0.3923 & 0.3971 & 0.3953 \\
-		\spheres\ & 0.5143 & 0.4457 & 0.4441 & 0.4445 \\
-		\bottomrule
+		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+		(lr){3-5}
+		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+		\blobs\                  &            0.6054            & 0.9861 & 0.8400 &       0.6606        \\
+		\circles\                &            0.4881            & 0.4917 & 0.4925 &       0.4963        \\
+		\corners\                &            0.4956            & 0.4844 & 0.4832 &       0.4912        \\
+		\crescents\              &            0.8372            & 0.8280 & 0.8195 &       0.8162        \\
+		\laguna\                 &            0.3984            & 0.3923 & 0.3971 &       0.3953        \\
+		\spheres\                &            0.5143            & 0.4457 & 0.4441 &       0.4445        \\ \bottomrule
 	\end{tabular}
 \end{table}  
 
