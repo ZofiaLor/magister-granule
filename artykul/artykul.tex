@@ -102,7 +102,7 @@
 \newcommand{\FR}[2]{\FRsymbol\left(#1,#2\right)}
 \newcommand{\ksR}[3]{#1\left(#2,#3\right)}
 
-\newcommand{\repo}{\url{https://github.com/ZofiaLor/magister-granule}}
+\newcommand{\repo}{\url{https://github.com/ZofiaLor/GrAgglo}}
 
 %
 %\newcommand{\AnnRef}{$\largecircle$}
@@ -321,7 +321,7 @@ In the single-linkage approach \cite{id:Florek1951Sur,id:Sneath1957Application},
 \begin{align}
    \Distance \left(\zA, \zB\right) = \min_{\wA \in \zA, \wB \in \zB}\Distance\left(\wA, \wB\right).
 \end{align}
-FOR complete-linkage \cite{id:Sorensen1948Method,id:McQuitty1957Elementary,id:Defays1977Efficient}, the distance between two clusters is defined as the maximum distance between any pair of points in the two clusters:
+For complete-linkage \cite{id:Sorensen1948Method,id:McQuitty1957Elementary,id:Defays1977Efficient}, the distance between two clusters is defined as the maximum distance between any pair of points in the two clusters:
 \begin{align}
    \Distance \left(\zA, \zB\right) = \max_{\wA \in \zA, \wB \in \zB}\Distance\left(\wA, \wB\right).
 \end{align}
@@ -355,7 +355,7 @@ The next step dreamt by Zadeh were computers calculating with words \cite{id:Zad
 An informative granule is a collection of similar items with a clear significance. 
 This definition is very general. 
 It does not define the similarity of the items nor the significance. 
-These notions are specified in an application they are used FOR. 
+These notions are specified in an application they are used for. 
 Thus the representation of granules is very diverse \cite{id:Siminski2026Arithmetic}, eg.
 intervals, 
 sets, 
@@ -973,7 +973,7 @@ We use the FCM algorithm for granulation of input data. This step introduces ran
 \section{Experiments}
 
 The experiments aim at evaluating the performance of the proposed granular agglomerative hierarchical clustering algorithm \MojAlg{} in comparison to the general agglomerative hierarchical clustering algorithm in the perspective of the time complexity and the quality of clustering results. 
-The Python implementation of the \MojAlg\ algorithm is available at the repository \repo\ \ksremark{Musimy zrobić nowe repozytorium z nazwa tożsama z nazwa algorytmu}.
+The Python implementation of the \MojAlg\ algorithm is available at the repository \repo{}.
 
 \subsection{Datasets}
 
@@ -1019,7 +1019,7 @@ Figure \ref{id:fig:comparing-times-sklearn}
 and Table \ref{id:tab:comparing-times-sklearn}
 compare \MojAlg{} with the optimised implementation \AgglomerativeClustering{} in the 
 \texttt{scikit-learn} library. 
-FOR datasets with more than \num{40000} data items, \MojAlg{} algorithm (even with 200 granules) is faster than \AgglomerativeClustering{}. 
+For datasets with more than \num{40000} data items, \MojAlg{} algorithm (even with 200 granules) is faster than \AgglomerativeClustering{}. 
 
 An interesting issue needs a short comment. 
 The memory complexity of FCM must be taken into account: the algorithm allocates a membership array of float\-ing-point numbers with size $\nGranula \times \nX$. 
@@ -1540,8 +1540,8 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 % % % % % % % % % % % % % % % % % % % % % 
 
 Fig. \ref{fig:corners:1000g}-\ref{fig:blobs:1000e} show the impact of the $\xi \in \{0.1, 0.5, 0.9\}$ parameter and the number of granules $\nGranula \in \{50, 100, 200\}$ on the results. 
-In these plots, the Gaussian fuzziness of granules is represented as ellipses at $\alpha$-cut 0.5.
-However, it never drops to zero because Gaussian fuzzy set has an infinite support. 
+In these plots, the Gaussian \zlremark{or exponential} fuzziness of granules is represented as ellipses at $\alpha$-cut 0.5.
+However, it never drops to zero because Gaussian \zlremark{or exponential} fuzzy set has an infinite support. 
 
 
 The results show for 100 and 200 granules and $\xi \in \{0.1, 0.5\}$ the \MojAlg\ algorithm has successfully identified the clusters.
@@ -1564,7 +1564,7 @@ For larger number of granules, the granulation procedure does not locate any gra
 In such a case the hierarchical agglomeration cannot address these groups of data.
 
 
-The lower results of clusterization of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. for smaller datasets, all clusters are clearly separated. for larger datasets, the middle two clusters are joined, the datapoints in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
+The lower results of clusterization of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. For smaller datasets, all clusters are clearly separated. For larger datasets, the middle two clusters are joined, the datapoints in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
 
 
 
