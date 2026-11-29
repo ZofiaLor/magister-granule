@@ -234,7 +234,8 @@ Multiple techniques have been proposed and researched.
 One of them is the hierarchical agglomerative clustering.
 Its main problem is high complexity. 
 In order to reduce it, we propose application of granular computing.
-In our granular approach, an agglomerative clustering procedure is run not on crisp numbers, but on the granules represented with \efn s.	
+In our granular approach, an agglomerative clustering procedure is run not on crisp numbers, but on the granules represented with \efn s.
+\Efn s are a computationally effective formalism of fuzzy numbers.	
 The granular hierarchical agglomerative clustering algorithm has reduces time complexity while producing the same clusters as its crisp counterpart.
 The paper is accompanied with numerical examples.
 
@@ -260,7 +261,7 @@ One of them is the hierarchical clustering.
 In the ascending hierarchical clustering, each data item is initially assigned to a separate cluster. 
 Then, the closest clusters are merged into one cluster.
 This technique is not complicated, however it has a high time complexity, which is in general $O(n^3)$, where $n$ is the number of data items.
-This may be a bottleneck in enormous data sets. 
+This may be a bottleneck in large data sets. 
 
 This problem can be addressed with granular computing. 
 Granular computing (GrC) is a paradigm of data analysis with informative granules. 
@@ -275,7 +276,7 @@ Second, for certain fuzzy sets and operations (eg. multiplication with triangula
 Finally, multiple arithmetical operations cause a spread of fuzziness; the more operations are run, the more fuzzy the result becomes, eventually moving even beyond reasonable interpretability.
 
 In this paper, we would like to address these two problems.
-We would like to use granular approach to accelerate hierarchical clustering algorithms with extensional fuzzy numbers.
+We would like to use granular approach to accelerate hierarchical clustering algorithms with extensional fuzzy numbers that are a computationally effective formalism of fuzzy numbers.
 
 In the paper, we use the following mathematical notation.
 Numbers and scalars are denoted with italics ($\Przyklad$).
@@ -294,7 +295,8 @@ It aims at elaboration of a partition of data item in such a way that items in o
 
 Multiple paradigms are used for clustering algorithms \cite{id:clustering-alg-survey}, including hierarchical, criterion function, density, and graph-based approaches.
 The hierarchical approach is based on either merging small clusters into larger ones in an ascending approach or splitting larger clusters into smaller ones in a descending approach \cite{id:clustering-alg-survey}, as seen in methods like single-linkage \cite{id:Florek1951Sur,id:Sneath1957Application}, SLINK \cite{id:Sibson1973SLINK}, complete-linkage \cite{id:Sorensen1948Method}, and gravitational clustering \cite{id:Wright1977Gravitational}. 
-Alternatively, the criterion function approach relies on the minimization of a certain criterion and is represented by the extensive FCM family, which includes FCOM \cite{id:Leski2016FuzzyC}, FuBi \cite{id:Siminski2022FuBiNFS}, Rough FCM \cite{id:Siminski2014Rough,id:Siminski2013Clustering}, and Subspace FCM \cite{id:Siminski2014Neuro}. 
+Alternatively, the criterion function approach relies on the minimization of a certain criterion and is represented by the FCM family, which includes FCOM \cite{id:Leski2016FuzzyC}, FuBi \cite{id:Siminski2022FuBiNFS}, Rough FCM \cite{id:Siminski2014Rough,id:Siminski2013Clustering} and Subspace FCM \cite{id:Siminski2014Neuro},
+and FOCOM-FDOCM \cite{id:Leski2027Fuzzy}. 
 Another common paradigm is the density approach, which locates clusters in the most dense regions of the input domain, with examples such as DBSCAN \cite{id:dbscan-algorithm,id:Suchy2023GrDBSCAN} and OPTICS \cite{id:optics-algorithm}. 
 Finally, the graph approach treats data items as graph vertices and similarities as graph edges, utilizing techniques based on spectral clustering \cite{id:Nie2024Novel}, deep methods \cite{id:Ren2024Dynamic}, kernels \cite{id:Liu2024Local}, density \cite{id:Tang2025Density}, modularity \cite{id:Bhowmick2024DGcluster}, and probability \cite{id:Wang2025Bidirectional}.
 
@@ -321,11 +323,11 @@ In the single-linkage approach \cite{id:Florek1951Sur,id:Sneath1957Application},
 \begin{align}
    \Distance \left(\zA, \zB\right) = \min_{\wA \in \zA, \wB \in \zB}\Distance\left(\wA, \wB\right).
 \end{align}
-FOR complete-linkage \cite{id:Sorensen1948Method,id:McQuitty1957Elementary,id:Defays1977Efficient}, the distance between two clusters is defined as the maximum distance between any pair of points in the two clusters:
+For complete-linkage \cite{id:Sorensen1948Method,id:McQuitty1957Elementary,id:Defays1977Efficient}, the distance between two clusters is defined as the maximum distance between any pair of points in the two clusters:
 \begin{align}
    \Distance \left(\zA, \zB\right) = \max_{\wA \in \zA, \wB \in \zB}\Distance\left(\wA, \wB\right).
 \end{align}
-In the complete-linkage approach when the distance between all data items do not exist, the dendrogram is not a connected graph and has several not connected components.
+In the complete-linkage approach when the distance between all data items does not exist, the dendrogram is not a connected graph and has several not connected components.
 %
 Some more strategies are also used for defining the distance between clusters, such as WPGMA (Weighted Pair Group Method with Arithmetic Mean) \cite{id:Sokal1958Statistical}, UPGMA (Unweighted Pair Group Method with Arithmetic Mean) \cite{id:Sokal1958Statistical}, or the Ward's method \cite{id:Ward1963Hierarchical}.
 
@@ -355,7 +357,7 @@ The next step dreamt by Zadeh were computers calculating with words \cite{id:Zad
 An informative granule is a collection of similar items with a clear significance. 
 This definition is very general. 
 It does not define the similarity of the items nor the significance. 
-These notions are specified in an application they are used FOR. 
+These notions are specified in an application they are used for. 
 Thus the representation of granules is very diverse \cite{id:Siminski2026Arithmetic}, eg.
 intervals, 
 sets, 
@@ -382,13 +384,13 @@ In our approach, we represents informative granules with \efn s.
 An \efn\ is a number constructed with a extension of crisp numbers with a fuzzy $\tnorm$-similarity
 relation deﬁned for a left continuous t-norm $\tnorm$
 \cite{id:Holcapek2012Arithmethics-I,id:Holcapek2012Arithmethics-II,id:Holcapek2014MI-Algebras,id:Siminski2026Arithmetic}.
-This is an alternative to the Zadeh's extension principle \cite{id:Zadeh1965FuzzySets} way for constructing fuzzy numbers. 
+This is an alternative to Zadeh's extension principle \cite{id:Zadeh1965FuzzySets} for constructing fuzzy numbers.
 It has some advantages such as \cite{id:Siminski2026Arithmetic}: 
 \begin{itemize}
    \item \Efn s are complete with respect to the arithmetic operations: the result of an operation on \efn s is a \efn.
    \item The infinite support of a fuzzy number is allowed.
    \item There is no spread of fuzziness: interative operations on \efn s do not increase the vagueness of the result. 
-   \item The computational overload of extensional fuzzy numbers is very low: no discretisation, no integration, no iterations are needed.
+   \item The computational overload of extensional fuzzy numbers is very low: no discretisation, no integration, no iterative procedures are needed.
    \item Infinite number of types of \efn s can be easily constructed with various fuzzy $\tnorm$-similarity relations.
 \end{itemize}
 
@@ -591,7 +593,7 @@ The fuzzy operator $\leqslantS$ is defined as:
 	\label{eq:leqslantS}
 \end{align}
 The symmetric operators are defined analogously \cite{id:Siminski2026Arithmetic}.
-
+An interesting issue of \efn s are multiple zeroes in contrast to the extension principle which always constructs only one zero.
  
 
 %\section{Fuzzy agglomerative clustering algorithm}
@@ -924,7 +926,7 @@ FCM returns the matrix of centres $\mCentre$ of   clusters and the matrix $\mMem
 The obtained results are then transformed into a set of granules $\zGranula$ with the \CtoG\ procedure (line \ref{alg:MojAlg:TransFORmToGranules} in Alg. \ref{alg:MojAlg}).
 %
 Each attribute $\Atrybut$ in a granule $\Granula$ is represented with an \efn\ define by two parameters:
-the centre  $\Centre_{\Klaster\Atrybut}$ of the $\Atrybut$-th attribute in the $\Klaster$-th granule
+the centre  $\Centre_{\Klaster\Atrybut}$ (taken directly from $\mCentre$) of the $\Atrybut$-th attribute in the $\Klaster$-th granule
 and 
 the fuzziness $p_{\Klaster\Atrybut}$ which is calculated based on the memberships $\mMembership$ of data points to clusters with the following formula:
  \begin{align}
@@ -951,6 +953,7 @@ Comparison operators
  for the \efn s do not return true or false values, but values from $[0,1]$ interval. 
 To get the boolean value, the fuzzy interval value is thresholded with the $\xi$ parameter.
 %Higher values of $\xi$ diminish the importance and influence of fuzziness on the results of comparison.
+\ksremark{Tu sie musze zastanowic, czy pisac o nierozroznialnosci.}
 
 Having found the closest granules, the algorithm merges them into one and updates the distance matrix $\mDistance$ according to the selected type of aggregation method in the \FuzzyAggregation{} procedure (line \ref{alg:MojAlg:aggregation}).
 In the granular single-linkage method, the fuzzy minimum operation is used, while in the granular complete-linkage method, the fuzzy maximum operation is used.
@@ -1019,7 +1022,7 @@ Figure \ref{id:fig:comparing-times-sklearn}
 and Table \ref{id:tab:comparing-times-sklearn}
 compare \MojAlg{} with the optimised implementation \AgglomerativeClustering{} in the 
 \texttt{scikit-learn} library. 
-FOR datasets with more than \num{40000} data items, \MojAlg{} algorithm (even with 200 granules) is faster than \AgglomerativeClustering{}. 
+For datasets with more than \num{40000} data items, \MojAlg{} algorithm (even with 200 granules) is faster than \AgglomerativeClustering{}. 
 
 An interesting issue needs a short comment. 
 The memory complexity of FCM must be taken into account: the algorithm allocates a membership array of float\-ing-point numbers with size $\nGranula \times \nX$. 
@@ -1167,7 +1170,7 @@ show that for a combination of large numbers of data points and granules, the ex
 \subsection{Quality of clustering} 
 
 The aim of the \MojAlg{} algorithm is to reduce the time complexity of the agglomerative hierarchical clustering algorithm, while maintaining the quality of clustering results.
-Our approach is expected to elaborate the same or similar clustering results as the general agglomerative hierarchical clustering algorithm \abbrAgglomerativeClustering, but in a shorter time.
+Our approach is expected to elaborate the same or similar clustering results as the general agglomerative hierarchical clustering algorithm \abbrAgglomerativeClustering\ but in a shorter time.
 The \abbrAgglomerativeClustering{} algorithm assigns each data item with a cluster label.
 \MojAlg{} clusters fuzzy granules instead of the original crisp data. 
 The assignment of original data points to clusters is based on the memberships of the data items to fuzzy granules and the memberships of fuzzy granules to clusters.
@@ -1409,17 +1412,17 @@ This is not a fault of the algorithm but it is caused by the geometrical relatio
 % % % % % % % % % % % % % % % % % % % % % 
 
 Fig. \ref{fig:corners:1000g}-\ref{fig:blobs:1000e} show the impact of the $\xi \in \{0.1, 0.5, 0.9\}$ parameter and the number of granules $\nGranula \in \{50, 100, 200\}$ on the results. 
-In these plots, the Gaussian fuzziness of granules is represented as ellipses at $\alpha$-cut 0.5.
-However, it never drops to zero because Gaussian fuzzy set has an infinite support. 
+In these plots, the Gaussian fuzziness of granules is represented as ellipses at $\alpha$-cut for $\alpha= 0.5$.
+The fuzziness never drops to zero because Gaussian fuzzy set has an infinite support. 
 
 
-The results show for 100 and 200 granules and $\xi \in \{0.1, 0.5\}$ the \MojAlg\ algorithm has successfully identified the clusters.
+The results for 100 and 200 granules and $\xi \in \{0.1, 0.5\}$ show the \MojAlg\ algorithm has successfully identified the clusters.
 However, for the \circles\ the algorithm succeeded also for  50 granules and $\xi \neq 0.9$, 
 for \crescents\ for all $\xi$'s in 50 granules,
 for \laguna\ for all $\xi$'s in 50 and 100 granules,
 We can see the problem occurs for lower numbers of granules and for higher values of the $\xi$ parameter. 
 Actually, that are two faces of the same phenomenon.
-If the number of granules are lower, the granules become more fuzzy.
+If the number of granules is lower, the granules become more fuzzy.
 In such a case the fuzzy distances between fuzzy granules are indistinguishable and the search for a pair of the closest granules fails. 
 For higher values of $\xi$ the fuzziness of granules plays more important role in comparison of distances and causes the same problem with the indistinguishability.
 This implies a recommendation to avoid lower number of granules and higher values of $\xi$.
@@ -1433,55 +1436,55 @@ For larger number of granules, the granulation procedure does not locate any gra
 In such a case the hierarchical agglomeration cannot address these groups of data.
 
 
-The lower results of clusterization of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. for smaller datasets, all clusters are clearly separated. for larger datasets, the middle two clusters are joined, the datapoints in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
+The lower results of clusterization of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. 
+For smaller datasets, all clusters are clearly separated. 
+For larger datasets, the middle two clusters are joined, the datapoints in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
 
-
-
-The impact of fuzzy relation type is the least pronounced. for each dataset, 100\% (or almost 100\% in \blobs{} and \laguna{} cases) accuracy can be achieved with any of the 3 relation types. However, there are differences when every parameter combination is taken into account: the total average accuracy is then highest for triangular relation and lowest for exponential relation. \zlremark{Tabela? Wykres?}
+The impact of fuzzy relation type is the least pronounced. For each dataset, 100\% (or almost 100\% in \blobs{} and \laguna{} cases) accuracy can be achieved with any of the 3 relation types. However, there are differences when every parameter combination is taken into account: the total average accuracy is then highest for triangular relation and lowest for exponential relation. 
 
 Clustering of the \brightkite\ and \gowalla\ datasets is shown in Fig. \ref{fig:brightkite} and in Fig. \ref{fig:gowalla} respectively. Since the dataset is unlabelled, the results can be evaluated visually as the data represents continents. Clustering with the strict algorithm produces one big cluster consisting of most of the data and five small clusters representing singular points for the \brightkite\ dataset and two big clusters and four small ones for the \gowalla\ dataset. Clustering with \MojAlg{} results in groups mostly split by continents, concentrated in areas of higher density of data points. It is considerably closer to the expected result compared to the strict algorithm.
-It is also important that all data points were used in clustering with the \MojAlg\ , whereas the crisp \AgglomerativeClustering\ algorithm may need significantly longer time due to high memory requirements. %failed to handle all data. \zlremark{O ile \AgglomerativeClustering\ wystarczy pamieci, to raczej powinien sobie poradzić z całościa danych, tylko może mu to zajać kilkadziesiat godzin. Próbka 500 000 danych jest na tyle duża, żeby zawierała te same docelowe klastry, co pełne dane, ale na tyle mała, żeby algorytm wykonał sie w rozsadnym czasie.}
+It is also important that all data points were used in clustering with the \MojAlg, whereas the crisp \AgglomerativeClustering\ algorithm may need significantly longer time due to high memory requirements. %failed to handle all data. \zlremark{O ile \AgglomerativeClustering\ wystarczy pamieci, to raczej powinien sobie poradzić z całościa danych, tylko może mu to zajać kilkadziesiat godzin. Próbka 500 000 danych jest na tyle duża, żeby zawierała te same docelowe klastry, co pełne dane, ale na tyle mała, żeby algorytm wykonał sie w rozsadnym czasie.}
 This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present the results elaborated by \AgglomerativeClustering\ for a random sample of data points and Fig. \ref{fig:brightkite}(b) and Fig. \ref{fig:gowalla}(b) present the results return by \MojAlg\ for the whole dataset.
 
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/corners1000g_s_monochrome_p_only.pdf}
+	\includegraphics[width=0.5\textwidth]{\graf/corners1000g_s_monochrome_p_only.pdf}
     \caption{Results of clustering \MojAlg{} for the \corners{} dataset of size \num{1000} and Gaussian relation between fuzzy numbers, with \SingleLinkage{} connectivity. Expected number of clusters $\nKlaster = 4$.}
 	\label{fig:corners:1000g}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/circles50000e_s_monochrome_p_only.png}
+	\includegraphics[width=0.5\textwidth]{\graf/circles50000e_s_monochrome_p_only.png}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \circles\ o rozmiarze \num{50000} i euklidesowej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
    \caption{Results of clustering \MojAlg{} for the \circles{} dataset of size \num{50000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 2$.}
 	\label{fig:circles:50000e}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/crescents5000e_s_monochrome_p_only.png}
+	\includegraphics[width=0.5\textwidth]{\graf/crescents5000e_s_monochrome_p_only.png}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \crescents\  o rozmiarze 5000 i wykładniczej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
    \caption{Results of clustering \MojAlg{} for the \crescents{} dataset of size \num{5000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 2$.}
 	\label{fig:crescents:5000e}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/laguna1000e_s_monochrome_p_only.pdf}
+	\includegraphics[width=0.5\textwidth]{\graf/laguna1000e_s_monochrome_p_only.pdf}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \laguna\  o rozmiarze 1000 i wykładniczej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
    \caption{Results of clustering \MojAlg{} for the \laguna{} dataset of size \num{1000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 3$.}
 	\label{fig:laguna:1000e}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/blobs1000e_s_monochrome.pdf}
+	\includegraphics[width=0.5\textwidth]{\graf/blobs1000e_s_monochrome.pdf}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \laguna\  o rozmiarze 1000 i wykładniczej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
 	\caption{Results of clustering \MojAlg{} for the \blobs{} dataset of size \num{1000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 3$.}
 	\label{fig:blobs:1000e}
-\end{figure*}
+\end{figure}
 
 %\begin{figure}
 %	\centering
@@ -1501,15 +1504,15 @@ This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present t
 %   \caption{Membership of points to clusters for the \laguna{} dataset.}
 %   \label{fig:laguna-blue}
 %\end{figure}
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=0.95\textwidth]{\graf/laguna1000_gray.png}\\
+	\includegraphics[width=0.5\textwidth]{\graf/laguna1000_gray.png}\\
 	(a)\\[0.3cm]
-	\includegraphics[width=0.95\textwidth]{\graf/laguna40000_gray.png}\\
+	\includegraphics[width=0.5\textwidth]{\graf/laguna40000_gray.png}\\
 	(b)
 	\caption{Membership of points to clusters for the \laguna{} dataset: \num{1000} points (a), \num{40000} data points (b).}
 	\label{fig:laguna-blue}
-\end{figure*}
+\end{figure}
 
 
 %\begin{figure}
@@ -1575,12 +1578,12 @@ This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present t
 
 \section{Summary}
 
-The paper presents a novel granular algorithm for hierarchical agglomerative clustering \MojAlg. 
+The paper presents a novel granular algorithm for hierarchical agglomerative clustering \MojAlg\ with granules based on \efn s.
 Crisp agglomerative algorithm suffer from high computational complexity. 
 This feature makes them unsuitable for large data sets. 
 \MojAlg\ reduces the size of the input data without loosing information. 
 The original input data points are aggregated into information granules. 
-The algorithm applies granules based on \efn s.
+The algorithm runs on granules based on \efn s.
 The \efn s enable arithmetic operations with\-out any need for any iterative procedures. 
 They are computationally efficient and avoid the fuzziness spread problem: the fuzziness of \efn s does not increase with the number of operations.
 All these features make the granular algorithm suitable to handle large dataset and simultaneously producing clusters analogous to those elaborated by crisp agglomerative clustering algorithms.
