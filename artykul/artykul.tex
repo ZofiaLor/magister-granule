@@ -1031,31 +1031,71 @@ and Tab. \ref{id:tab:comparing-times-large}
 show that for a combination of large numbers of data points and granules, the execution time may increase significantly (200 granules, above 3 million data points case) or FCM might fail to allocate the array due to lack of memory (100 and 200 granules, 6 million data points case).
 
 
+\ksremark{Tables~\ref{id:tab:comparing-times} and~\ref{id:tab:comparing-times-sklearn} compare the average execution times of the proposed \MojAlg{} against the baseline \abbrAgglomerativeClustering{} implementation and the optimized \(\texttt{scikit-learn}\) library, respectively. To verify the statistical significance of the observed differences, a two-tailed Welch's \(t\)-test (\(\alpha = 0.05\)) was conducted between the baseline and each granule configuration. As shown in Table~\ref{id:tab:comparing-times}, \MojAlg{} achieves a statistically significant reduction in runtime across almost all tested dataset sizes, with the sole exception of the smallest configuration (\(500\) samples and \(200\) granules), where the granulation overhead outweighs the clustering speedup. Furthermore, when compared against the highly optimized \(\texttt{scikit-learn}\) implementation (Table~\ref{id:tab:comparing-times-sklearn}), the proposed method exhibits higher execution times for smaller datasets (up to \(10{,}000\) samples) due to the initial overhead of granule formation. However, as the dataset size scales beyond \(20{,}000\) samples, \MojAlg{} demonstrates substantially better scalability, yielding statistically significant speedups across all granule counts for datasets of \(40{,}000\) and \(50{,}000\) samples.}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%\begin{table*}
+% 	\centering
+%   \caption{Comparison of the average execution times (in [ms]) of the \abbrAgglomerativeClustering{} and the \MojAlg{} for different data sizes and granule numbers.}
+% 	\label{id:tab:comparing-times}
+% 	\begin{tabular}{rrrrr}
+% 		\toprule
+%                &  & \multicolumn{3}{c}{\MojAlg, number of granules} \\
+%      \cmidrule(lr){3-5}
+% 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+% 		\midrule
+% 		500  &   251.59 $\pm$ 22.33 &  72.32 $\pm$ 8.22 &  169.55 $\pm$ 11.37 &  518.02 $\pm$ 17.64 \\
+%		1000 &  1080.16 $\pm$ 12.08 & 132.31 $\pm$ 9.05 & 287.60 $\pm$ 9.43 & 947.79 $\pm$ 14.41 \\
+%		1500 &  2691.36 $\pm$ 22.95 & 189.20 $\pm$ 9.22 & 538.50 $\pm$ 2.56 & 1264.34 $\pm$ 19.71 \\
+%		2000 &  6797.01 $\pm$ 76.50 & 277.09 $\pm$ 8.68 & 705.27 $\pm$ 16.00 & 1587.74 $\pm$ 3.94 \\
+%		2500 & 14227.63 $\pm$ 64.69 & 330.39 $\pm$ 1.07 & 871.76 $\pm$ 12.58 & 1932.56 $\pm$ 16.70 \\
+%		3000 & 23583.55 $\pm$ 31.13 & 504.89 $\pm$ 1.68 & 1018.32 $\pm$ 6.87 & 2284.54 $\pm$ 10.38 \\
+%		3500 & 36709.59 $\pm$ 1032.23 & 587.60 $\pm$ 3.55 & 1185.16 $\pm$ 14.25 & 2640.83 $\pm$ 7.31 \\
+%		4000 & 54158.02 $\pm$ 382.47 & 641.14 $\pm$ 4.71 & 1294.93 $\pm$ 6.73 & 2839.24 $\pm$ 23.48 \\
+%		4500 & 70729.30 $\pm$ 258.83 & 695.93 $\pm$ 0.82 & 1426.35 $\pm$ 18.37 & 3158.12 $\pm$ 25.62 \\
+%		5000 & 96960.01 $\pm$ 2127.70 & 814.11 $\pm$ 7.23 & 1634.95 $\pm$ 19.74 & 3573.75 $\pm$ 41.07 \\
+% 		\bottomrule
+% 	\end{tabular}
+%\end{table*}
+
 
 \begin{table*}
- 	\centering
-   \caption{Comparison of the average execution times (in [ms]) of the \abbrAgglomerativeClustering{} and the \MojAlg{} for different data sizes and granule numbers.}
- 	\label{id:tab:comparing-times}
- 	\begin{tabular}{rrrrr}
- 		\toprule
-                &  & \multicolumn{3}{c}{\MojAlg, number of granules} \\
-      \cmidrule(lr){3-5}
- 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
- 		\midrule
- 		500  &   251.59 $\pm$ 22.33 &  72.32 $\pm$ 8.22 &  169.55 $\pm$ 11.37 &  518.02 $\pm$ 17.64 \\
-		1000 &  1080.16 $\pm$ 12.08 & 132.31 $\pm$ 9.05 & 287.60 $\pm$ 9.43 & 947.79 $\pm$ 14.41 \\
-		1500 &  2691.36 $\pm$ 22.95 & 189.20 $\pm$ 9.22 & 538.50 $\pm$ 2.56 & 1264.34 $\pm$ 19.71 \\
-		2000 &  6797.01 $\pm$ 76.50 & 277.09 $\pm$ 8.68 & 705.27 $\pm$ 16.00 & 1587.74 $\pm$ 3.94 \\
-		2500 & 14227.63 $\pm$ 64.69 & 330.39 $\pm$ 1.07 & 871.76 $\pm$ 12.58 & 1932.56 $\pm$ 16.70 \\
-		3000 & 23583.55 $\pm$ 31.13 & 504.89 $\pm$ 1.68 & 1018.32 $\pm$ 6.87 & 2284.54 $\pm$ 10.38 \\
-		3500 & 36709.59 $\pm$ 1032.23 & 587.60 $\pm$ 3.55 & 1185.16 $\pm$ 14.25 & 2640.83 $\pm$ 7.31 \\
-		4000 & 54158.02 $\pm$ 382.47 & 641.14 $\pm$ 4.71 & 1294.93 $\pm$ 6.73 & 2839.24 $\pm$ 23.48 \\
-		4500 & 70729.30 $\pm$ 258.83 & 695.93 $\pm$ 0.82 & 1426.35 $\pm$ 18.37 & 3158.12 $\pm$ 25.62 \\
-		5000 & 96960.01 $\pm$ 2127.70 & 814.11 $\pm$ 7.23 & 1634.95 $\pm$ 19.74 & 3573.75 $\pm$ 41.07 \\
- 		\bottomrule
- 	\end{tabular}
+	\centering
+	\caption{Comparison of the average execution times (in [ms]) of the \abbrAgglomerativeClustering{} and the \MojAlg{} for different data sizes and granule numbers. Symbols $\downarrow$ and $\uparrow$ denote statistically significant decrease (speedup) and increase (slowdown) in execution time, respectively, compared to \abbrAgglomerativeClustering{} (Welch's $t$-test, $\alpha = 0.05$).}
+	\label{id:tab:comparing-times}
+	\sisetup{
+		separate-uncertainty = true,
+		table-align-uncertainty = true,
+		table-align-text-post = false
+	}
+	\begin{tabular}{
+			r
+			S[table-format = 5.2(4.2)]
+			S[table-format = 3.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 4.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 4.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+		}
+		\toprule
+		&  & \multicolumn{3}{c}{\MojAlg, number of granules} \\
+		\cmidrule(lr){3-5}
+		{data size} & {\abbrAgglomerativeClustering} & {50}  & {100}  & {200}   \\
+		\midrule
+		500  &   251.59 +- 22.33   &  72.32 +- 8.22\textsuperscript{$\downarrow$}  &  169.55 +- 11.37\textsuperscript{$\downarrow$} &  518.02 +- 17.64\textsuperscript{$\uparrow$}   \\
+		1000 &  1080.16 +- 12.08   & 132.31 +- 9.05\textsuperscript{$\downarrow$}  &  287.60 +- 9.43\textsuperscript{$\downarrow$}  &  947.79 +- 14.41\textsuperscript{$\downarrow$} \\
+		1500 &  2691.36 +- 22.95   & 189.20 +- 9.22\textsuperscript{$\downarrow$}  &  538.50 +- 2.56\textsuperscript{$\downarrow$}  & 1264.34 +- 19.71\textsuperscript{$\downarrow$} \\
+		2000 &  6797.01 +- 76.50   & 277.09 +- 8.68\textsuperscript{$\downarrow$}  &  705.27 +- 16.00\textsuperscript{$\downarrow$} & 1587.74 +- 3.94\textsuperscript{$\downarrow$}  \\
+		2500 & 14227.63 +- 64.69   & 330.39 +- 1.07\textsuperscript{$\downarrow$}  &  871.76 +- 12.58\textsuperscript{$\downarrow$} & 1932.56 +- 16.70\textsuperscript{$\downarrow$} \\
+		3000 & 23583.55 +- 31.13   & 504.89 +- 1.68\textsuperscript{$\downarrow$}  & 1018.32 +- 6.87\textsuperscript{$\downarrow$}  & 2284.54 +- 10.38\textsuperscript{$\downarrow$} \\
+		3500 & 36709.59 +- 1032.23 & 587.60 +- 3.55\textsuperscript{$\downarrow$}  & 1185.16 +- 14.25\textsuperscript{$\downarrow$} & 2640.83 +- 7.31\textsuperscript{$\downarrow$}  \\
+		4000 & 54158.02 +- 382.47  & 641.14 +- 4.71\textsuperscript{$\downarrow$}  & 1294.93 +- 6.73\textsuperscript{$\downarrow$}  & 2839.24 +- 23.48\textsuperscript{$\downarrow$} \\
+		4500 & 70729.30 +- 258.83  & 695.93 +- 0.82\textsuperscript{$\downarrow$}  & 1426.35 +- 18.37\textsuperscript{$\downarrow$} & 3158.12 +- 25.62\textsuperscript{$\downarrow$} \\
+		5000 & 96960.01 +- 2127.70 & 814.11 +- 7.23\textsuperscript{$\downarrow$}  & 1634.95 +- 19.74\textsuperscript{$\downarrow$} & 3573.75 +- 41.07\textsuperscript{$\downarrow$} \\
+		\bottomrule
+	\end{tabular}
 \end{table*}
+
+
 % % % % % % % % % % % % % % % % % % % 
 \begin{figure}
  \centering
@@ -1079,27 +1119,62 @@ show that for a combination of large numbers of data points and granules, the ex
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
- \begin{table*}
- 	\centering
- 	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers.}
- 	\label{id:tab:comparing-times-sklearn}
- 	\begin{tabular}{rrrrr}
- 		\toprule
-                &  & \multicolumn{3}{c}{\MojAlg, granules} \\
-      \cmidrule(lr){3-5}
- 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
- 		\midrule
- 		 1000 &    27.79 $\pm$ 35.47 &  134.46 $\pm$ 11.00 &   280.65 $\pm$ 7.95 &   944.31 $\pm$ 15.93 \\
-		 2000 &    37.43 $\pm$ 7.50 &  246.50 $\pm$ 10.08 &   696.22 $\pm$ 5.35 &  1606.10 $\pm$ 23.59 \\
-	 	 5000 &   297.81 $\pm$ 12.65 &  817.33 $\pm$ 6.50 &  1647.18 $\pm$ 20.38 &  3560.70 $\pm$ 51.24 \\
-		10000 &  1389.35 $\pm$ 13.08 & 1537.67 $\pm$ 9.67 &  3124.14 $\pm$ 29.08 &  6820.23 $\pm$ 41.88\\
-		20000 &  6302.21 $\pm$ 41.22 & 2977.08 $\pm$ 18.80 &  6131.76 $\pm$ 4.74 & 13097.59 $\pm$ 26.02 \\
-		30000 & 14952.86 $\pm$ 99.43 & 4705.75 $\pm$ 59.80 &  9567.49 $\pm$ 22.33 & 20117.69 $\pm$ 66.01 \\
-		40000 & 28152.03 $\pm$ 197.12 & 6296.01 $\pm$ 106.24 & 12690.95 $\pm$ 41.46 & 26731.11 $\pm$ 176.32 \\
-		50000 & 47310.92 $\pm$ 93.53 & 7899.65 $\pm$ 121.09 & 15807.53 $\pm$ 31.62 & 33251.70 $\pm$ 24.15 \\
- 		\bottomrule
- 	\end{tabular}
- \end{table*}
+% \begin{table*}
+% 	\centering
+% 	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers.}
+% 	\label{id:tab:comparing-times-sklearn}
+% 	\begin{tabular}{rrrrr}
+% 		\toprule
+%                &  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%      \cmidrule(lr){3-5}
+% 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+% 		\midrule
+% 		 1000 &    27.79 $\pm$ 35.47 &  134.46 $\pm$ 11.00 &   280.65 $\pm$ 7.95 &   944.31 $\pm$ 15.93 \\
+%		 2000 &    37.43 $\pm$ 7.50 &  246.50 $\pm$ 10.08 &   696.22 $\pm$ 5.35 &  1606.10 $\pm$ 23.59 \\
+%	 	 5000 &   297.81 $\pm$ 12.65 &  817.33 $\pm$ 6.50 &  1647.18 $\pm$ 20.38 &  3560.70 $\pm$ 51.24 \\
+%		10000 &  1389.35 $\pm$ 13.08 & 1537.67 $\pm$ 9.67 &  3124.14 $\pm$ 29.08 &  6820.23 $\pm$ 41.88\\
+%		20000 &  6302.21 $\pm$ 41.22 & 2977.08 $\pm$ 18.80 &  6131.76 $\pm$ 4.74 & 13097.59 $\pm$ 26.02 \\
+%		30000 & 14952.86 $\pm$ 99.43 & 4705.75 $\pm$ 59.80 &  9567.49 $\pm$ 22.33 & 20117.69 $\pm$ 66.01 \\
+%		40000 & 28152.03 $\pm$ 197.12 & 6296.01 $\pm$ 106.24 & 12690.95 $\pm$ 41.46 & 26731.11 $\pm$ 176.32 \\
+%		50000 & 47310.92 $\pm$ 93.53 & 7899.65 $\pm$ 121.09 & 15807.53 $\pm$ 31.62 & 33251.70 $\pm$ 24.15 \\
+% 		\bottomrule
+% 	\end{tabular}
+% \end{table*}
+
+\begin{table*}
+	\centering
+	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers. Symbols $\downarrow$ and $\uparrow$ denote statistically significant decrease (speedup) and increase (slowdown) in execution time, respectively, compared to \abbrAgglomerativeClustering{} (Welch's $t$-test, $\alpha = 0.05$).}
+	\label{id:tab:comparing-times-sklearn}
+	\sisetup{
+		separate-uncertainty = true,
+		table-align-uncertainty = true,
+		table-align-text-post = false
+	}
+	\begin{tabular}{
+			r
+			S[table-format = 5.2(3.2)]
+			S[table-format = 4.2(3.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 5.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 5.2(3.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+		}
+		\toprule
+		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+		\cmidrule(lr){3-5}
+		{data size} & {\abbrAgglomerativeClustering} & {50}  & {100}  & {200}   \\
+		\midrule
+		1000 &    27.79 +- 35.47  &  134.46 +- 11.00\textsuperscript{$\uparrow$}   &   280.65 +- 7.95\textsuperscript{$\uparrow$}   &   944.31 +- 15.93\textsuperscript{$\uparrow$}   \\
+		2000 &    37.43 +- 7.50   &  246.50 +- 10.08\textsuperscript{$\uparrow$}   &   696.22 +- 5.35\textsuperscript{$\uparrow$}   &  1606.10 +- 23.59\textsuperscript{$\uparrow$}   \\
+		5000 &   297.81 +- 12.65  &  817.33 +- 6.50\textsuperscript{$\uparrow$}    &  1647.18 +- 20.38\textsuperscript{$\uparrow$}  &  3560.70 +- 51.24\textsuperscript{$\uparrow$}   \\
+		10000 &  1389.35 +- 13.08  & 1537.67 +- 9.67\textsuperscript{$\uparrow$}    &  3124.14 +- 29.08\textsuperscript{$\uparrow$}  &  6820.23 +- 41.88\textsuperscript{$\uparrow$}   \\
+		20000 &  6302.21 +- 41.22  & 2977.08 +- 18.80\textsuperscript{$\downarrow$} &  6131.76 +- 4.74\textsuperscript{$\downarrow$} & 13097.59 +- 26.02\textsuperscript{$\uparrow$}   \\
+		30000 & 14952.86 +- 99.43  & 4705.75 +- 59.80\textsuperscript{$\downarrow$} &  9567.49 +- 22.33\textsuperscript{$\downarrow$} & 20117.69 +- 66.01\textsuperscript{$\uparrow$}   \\
+		40000 & 28152.03 +- 197.12 & 6296.01 +- 106.24\textsuperscript{$\downarrow$} & 12690.95 +- 41.46\textsuperscript{$\downarrow$} & 26731.11 +- 176.32\textsuperscript{$\downarrow$} \\
+		50000 & 47310.92 +- 93.53  & 7899.65 +- 121.09\textsuperscript{$\downarrow$} & 15807.53 +- 31.62\textsuperscript{$\downarrow$} & 33251.70 +- 24.15\textsuperscript{$\downarrow$} \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+
 % % % % % % % % % % % % % % % % % % % 
 \begin{figure}
  \centering
