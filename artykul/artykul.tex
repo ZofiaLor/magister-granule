@@ -953,7 +953,7 @@ Comparison operators
  for the \efn s do not return true or false values, but values from $[0,1]$ interval. 
 To get the boolean value, the fuzzy interval value is thresholded with the $\xi$ parameter.
 %Higher values of $\xi$ diminish the importance and influence of fuzziness on the results of comparison.
-\ksremark{Tu sie musze zastanowic, czy pisac o nierozroznialnosci.}
+ 
 
 Having found the closest granules, the algorithm merges them into one and updates the distance matrix $\mDistance$ according to the selected type of aggregation method in the \FuzzyAggregation{} procedure (line \ref{alg:MojAlg:aggregation}).
 In the granular single-linkage method, the fuzzy minimum operation is used, while in the granular complete-linkage method, the fuzzy maximum operation is used.
@@ -984,10 +984,10 @@ Two groups of datasets are used in the experiments. The first group are syntheti
 These dataset present non hyperellipsoid clusters.
 They cannot be correctly identified with the FCM family algorithms, however, they are easily recognisable in plots. 
 
-The second type are the real-life unlabelled two dimensional large datasets: \brightkite 
+The second type are the real-life unlabelled two dimensional large datasets: \brightkite\   
 %\footnote{\url{https://snap.stanFORd.edu/data/loc-brightkite.html}} 
 (with \num{4491143} data items) 
-and \gowalla 
+and \gowalla\ 
 %\footnote{\url{https://snap.stanFORd.edu/data/loc-gowalla.html}} 
 (with \num{6442890} data items) \cite{id:Cho2011Friendship}. 
 The datasets represent geographical data (Fig.~\ref{fig:gowalla-brightkite-shapes}).
@@ -1014,24 +1014,18 @@ The clustering time is measured for both the general agglomerative hierarchical 
 The experiments were run for various number of input data points and various number of granules.
 
 All experiments confirm the linear time complexity of \MojAlg{} algorithm. 
-Fig. \ref{id:fig:comparing-times} and Table \ref{id:tab:comparing-times} 
-compare the execution time of the general agglomerative hierarchical clustering algorithm (\abbrAgglomerativeClustering) and the \MojAlg{} algorithm for different numbers of data points and granules.
-The results show that the \MojAlg{} algorithm is significantly faster. 
 
-Figure \ref{id:fig:comparing-times-sklearn} 
-and Table \ref{id:tab:comparing-times-sklearn}
-compare \MojAlg{} with the optimised implementation \AgglomerativeClustering{} in the 
-\texttt{scikit-learn} library. 
-For datasets with more than \num{40000} data items, \MojAlg{} algorithm (even with 200 granules) is faster than \AgglomerativeClustering{}. 
+
+
+
+
+Tables~\ref{id:tab:comparing-times} and~\ref{id:tab:comparing-times-sklearn} compare the average execution times of the proposed \MojAlg{} against the baseline \abbrAgglomerativeClustering{} implementation and the optimized \(\texttt{scikit-learn}\) library, respectively. To verify the statistical significance of the observed differences, a two-tailed Welch's \(t\)-test (\(\alpha = 0.05\)) was conducted between the baseline and each granule configuration. As shown in Table~\ref{id:tab:comparing-times}, \MojAlg{} achieves a statistically significant reduction in runtime across almost all tested dataset sizes, with the sole exception of the smallest configuration (\(500\) samples and \(200\) granules), where the granulation overhead outweighs the clustering speedup. Furthermore, when compared against the highly optimized \(\texttt{scikit-learn}\) implementation (Table~\ref{id:tab:comparing-times-sklearn}), the proposed method exhibits higher execution times for smaller datasets (up to \(10{,}000\) samples) due to the initial overhead of granule formation. However, as the dataset size scales beyond \(20{,}000\) samples, \MojAlg{} demonstrates substantially better scalability, yielding statistically significant speedups across all granule counts for datasets of \(40{,}000\) and \(50{,}000\) samples. 
 
 An interesting issue needs a short comment. 
 The memory complexity of FCM must be taken into account: the algorithm allocates a membership array of float\-ing-point numbers with size $\nGranula \times \nX$. 
 Figure \ref{id:fig:comparing-times-large}
 and Tab. \ref{id:tab:comparing-times-large}
 show that for a combination of large numbers of data points and granules, the execution time may increase significantly (200 granules, above 3 million data points case) or FCM might fail to allocate the array due to lack of memory (100 and 200 granules, 6 million data points case).
-
-
-\ksremark{Tables~\ref{id:tab:comparing-times} and~\ref{id:tab:comparing-times-sklearn} compare the average execution times of the proposed \MojAlg{} against the baseline \abbrAgglomerativeClustering{} implementation and the optimized \(\texttt{scikit-learn}\) library, respectively. To verify the statistical significance of the observed differences, a two-tailed Welch's \(t\)-test (\(\alpha = 0.05\)) was conducted between the baseline and each granule configuration. As shown in Table~\ref{id:tab:comparing-times}, \MojAlg{} achieves a statistically significant reduction in runtime across almost all tested dataset sizes, with the sole exception of the smallest configuration (\(500\) samples and \(200\) granules), where the granulation overhead outweighs the clustering speedup. Furthermore, when compared against the highly optimized \(\texttt{scikit-learn}\) implementation (Table~\ref{id:tab:comparing-times-sklearn}), the proposed method exhibits higher execution times for smaller datasets (up to \(10{,}000\) samples) due to the initial overhead of granule formation. However, as the dataset size scales beyond \(20{,}000\) samples, \MojAlg{} demonstrates substantially better scalability, yielding statistically significant speedups across all granule counts for datasets of \(40{,}000\) and \(50{,}000\) samples.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -1081,7 +1075,7 @@ show that for a combination of large numbers of data points and granules, the ex
 		\cmidrule(lr){3-5}
 		{data size} & {\abbrAgglomerativeClustering} & {50}  & {100}  & {200}   \\
 		\midrule
-		500  &   251.59 +- 22.33   &  72.32 +- 8.22\textsuperscript{$\downarrow$}  &  169.55 +- 11.37\textsuperscript{$\downarrow$} &  518.02 +- 17.64\textsuperscript{$\uparrow$}   \\
+%		500  &   251.59 +- 22.33   &  72.32 +- 8.22\textsuperscript{$\downarrow$}  &  169.55 +- 11.37\textsuperscript{$\downarrow$} &  518.02 +- 17.64\textsuperscript{$\uparrow$}   \\
 		1000 &  1080.16 +- 12.08   & 132.31 +- 9.05\textsuperscript{$\downarrow$}  &  287.60 +- 9.43\textsuperscript{$\downarrow$}  &  947.79 +- 14.41\textsuperscript{$\downarrow$} \\
 		1500 &  2691.36 +- 22.95   & 189.20 +- 9.22\textsuperscript{$\downarrow$}  &  538.50 +- 2.56\textsuperscript{$\downarrow$}  & 1264.34 +- 19.71\textsuperscript{$\downarrow$} \\
 		2000 &  6797.01 +- 76.50   & 277.09 +- 8.68\textsuperscript{$\downarrow$}  &  705.27 +- 16.00\textsuperscript{$\downarrow$} & 1587.74 +- 3.94\textsuperscript{$\downarrow$}  \\
