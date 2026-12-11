@@ -83,6 +83,9 @@
 \newcommand{\MojHierAlg}{\procedura{FuzzyAgglo}}
 \newcommand{\CtoG}{\procedura{ClustersToGranules}}
 \newcommand{\FuzzyAggregation}{\procedura{FuzzyAggregation}}
+\newcommand{\FindIndicesOfTheClosestGranules}{\procedura{FindIndices}}
+\newcommand{\MinimumRozmyte}{\procedura{FuzzyMin}}
+\newcommand{\MaximumRozmyte}{\procedura{FuzzyMax}}
 \newcommand{\dendrogram}{d} 
 \newcommand{\CALL}[2]{\procedura{#1}(#2)}
 
@@ -236,7 +239,7 @@ Its main problem is high complexity.
 In order to reduce it, we propose application of granular computing.
 In our granular approach, an agglomerative clustering procedure is run not on crisp numbers, but on the granules represented with \efn s.
 \Efn s are a computationally effective formalism of fuzzy numbers.	
-The granular hierarchical agglomerative clustering algorithm has reduced time complexity while producing the same clusters as its crisp counterpart.
+The granular hierarchical agglomerative clustering algorithm has reduced time complexity while producing the clusters that are statistically indistinguishable from cluster elaborated by its crisp counterpart.
 The paper is accompanied with numerical examples.
 
 \end{abstract}
@@ -339,10 +342,10 @@ Some more strategies are also used for defining the distance between clusters, s
 \end{figure}
 
 This approach has a high time complexity.
-It is necessary to compute the distance between all pairs of clusters in each iteration, which results overall time complexity of $O(n^3)$. 
-There are known implementations of single-linkage SLINK \cite{id:Sibson1973SLINK} and complete-linkage CLINK \cite{id:Defays1977Efficient} algorithms with time complexity of $O(n^2)$.
+It is necessary to compute the distance between all pairs of clusters in each iteration, which results overall time complexity of $O(\nX^3)$, where $\nX$ is the number of data item to be clustered. 
+There are known implementations of single-linkage SLINK \cite{id:Sibson1973SLINK} and complete-linkage CLINK \cite{id:Defays1977Efficient} algorithms with time complexity of $O(\nX^2)$.
 However, there are some limitations of these algorithms, eg. SLINK cannot handle a case when more pairs of clusters have the same minimal distance.
-In contrast, the FCM algorithm has a time complexity of $O(n)$, which is significantly lower.
+In contrast, the FCM algorithm has a time complexity of $O(\nX)$, which is significantly lower.
 
 \subsection{Granular computing}
 Lotfi Zadeh introduced a new paradigm of computation based on informative granules \cite{id:Zadeh1979Fuzzy}.
@@ -394,12 +397,12 @@ It has some advantages such as \cite{id:Siminski2026Arithmetic}:
    \item Infinite number of types of \efn s can be easily constructed with various fuzzy $\tnorm$-similarity relations.
 \end{itemize}
 
-\Efn s can be constructed with any fuzzy $\tnorm$-similarity relation $\Relacja$ that is defined as a left continuous $t$-norm that is reflexive, symmetric and satisfies the triangle property.
+\Efn s can be constructed with any fuzzy $\tnorm$-similarity relation $\Relacja$ that is defined by a left continuous $t$-norm that is reflexive, symmetric and satisfies the triangle property.
 $\tnorm$-similarity relations that correspond with common fuzzy sets are:
 \begin{itemize}
    \item for symmetric triangular fuzzy sets (Fig. \ref{fig:S:t})
 	   \begin{align}
-		\ksR{S_t}{x}{y} = \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\}, 
+		\ksR{\relS_t}{x}{y} = \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\}, 
       \label{eq:S:t}
 	\end{align}
 	where $p > 0$;
@@ -425,7 +428,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are:
    %---------------------------
    \item for symmetric trapezoidal fuzzy sets (Fig. \ref{fig:S:r})
 	\begin{align}
-		\ksR{S_r}{x}{y} = \min\left\{1, \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\} \cdot \frac{1}{1 - k}\right\}, 
+		\ksR{\relS_r}{x}{y} = \min\left\{1, \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\} \cdot \frac{1}{1 - k}\right\}, 
       \label{eq:S:r}
 	\end{align}
 	where $p > 0$ and $0 \leqslant k < 1$;
@@ -453,7 +456,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are:
    %---------------------------
    \item for exponential fuzzy sets (Fig. \ref{fig:S:e})
 	\begin{align}
-		\ksR{S_e}{x}{y} = \exp \left( -\frac{|x - y|}{p} \right),
+		\ksR{\relS_e}{x}{y} = \exp \left( -\frac{|x - y|}{p} \right),
 		\label{eq:S:e}
 	\end{align}
 	where $p > 0$;
@@ -480,7 +483,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are:
    %---------------------------
    \item for Gaussian fuzzy sets (Fig. \ref{fig:S:g})
 	\begin{align}
-		\ksR{S_g}{x}{y} = \exp \left( -\frac{(x - y)^2}{2p^2}\right),
+		\ksR{\relS_g}{x}{y} = \exp \left( -\frac{(x - y)^2}{2p^2}\right),
 		\label{eq:S3}
 	\end{align}
 	where $p > 0$.
@@ -510,7 +513,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are:
 
 Having defined the $\tnorm$-similarity relation the \efn\ $x_S$ is defined as 
 \begin{align}
-	\forall_{y\in\zR} \qquad x_S(y) = \ksR{S}{x}{y}.
+	\forall_{y\in\zR} \qquad x_\relS(y) = \ksR{\relS}{x}{y}.
 \end{align}
 Thus $x$ defines the core of the \efn\ and the parameter $p$ is responsible for its fuzziness. So $x_{S(p)}$ fully defines a \efn.
 
@@ -520,17 +523,17 @@ A one-argument arithmetical operation $\op$ on \efn s based on a $\tnorm$-simila
 \end{align}
 for example 
 \begin{align}
-	-\left(x_{S}\right) & = \left(-x\right)_{S} \\
-	\left(x_{S}\right)^{-1} & = \left(1/x\right)_{S}, \qquad \text{for } x_S \neq 0_S
+	-\left(x_{\relS}\right) & = \left(-x\right)_{\relS} \\
+	\left(x_{\relS}\right)^{-1} & = \left(1/x\right)_{\relS}, \qquad \text{for } x_\relS \neq 0_S
 \end{align}
 A two-argument arithmetical operation $\op$ on \efn s is defined as:
 \begin{align}
-	x_{S(p_x)} \op y_{S(p_y)} = (x \op y)_{\max\{p_x,p_y\}},
+	x_{\relS(p_x)} \op y_{\relS(p_y)} = (x \op y)_{\relS(\max(p_x,p_y))},
 \end{align}
 for example
 \begin{align}
-	x_{S(p_x)} + y_{S(p_y)} & = (x+y)_{S(\max(p_x, p_y))} \\
-	x_{S(p_x)} \cdot y_{S(p_y)} & = (x\cdot y)_{S(\max(p_x, p_y))} 
+	x_{\relS(p_x)} + y_{\relS(p_y)} & = (x+y)_{\relS(\max(p_x, p_y))} \\
+	x_{\relS(p_x)} \cdot y_{\relS(p_y)} & = (x\cdot y)_{\relS(\max(p_x, p_y))} 
 \end{align}
 The above formulae make the arithmetic with \efn s very efficient computationally.
 
@@ -570,7 +573,7 @@ The above formulae make the arithmetic with \efn s very efficient computationall
 
 For \efn s, the equality operator returns a fuzzy value from the interval $[0,1]$ that is defined as a $\tnorm$-similarity relation $S$:
 \begin{align}
-	\left(x_{\relS(p_x)} \eqS y_{\relS(p_y)}\right) = \relS_{\left(\max\{p_x, p_y\}\right)}(x,y).
+	\left(x_{\relS(p_x)} \eqS y_{\relS(p_y)}\right) = \relS_{\left(\max(p_x, p_y)\right)}(x,y).
 	\label{eq:eqS}
 \end{align}
 %
@@ -889,6 +892,7 @@ In our approach, the granules are represented as extensional fuzzy numbers.
 % 	\end{algorithmic}
 % \end{algorithm}
  
+ \ksremark{Co oznacza parameter $\wPunkt$ w linii \ref{alg:p} w alg. \ref{alg:MojAlg}?}
  \begin{algorithm}[!t]
  	\caption{\MojAlg{} -- granular agglomerative hierarchical clustering}
  	\label{alg:MojAlg}
@@ -899,15 +903,15 @@ In our approach, the granules are represented as extensional fuzzy numbers.
  		\REQUIRE $\Relacja$: type of the $\tnorm$-relation
  		\REQUIRE $\xi$: threshold for the fuzzy minimum operation
  		\STATE $\mCentre, \mMembership \gets $ \CALL{FCM}{$\zX, \nGranula$} \COMMENT{$O(\nX\nGranula)$}\label{alg:MojAlg:fcm}
- 		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, r$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
+ 		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, \Relacja$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
  		\FOR{each granule $\Granula_1$ in $\zGranula$}\label{alg:MojAlg:loop:begin} 
  		\FOR{each granule $\Granula_2 \neq \Granula_1$ in $\zGranula$}
- 		\STATE $\mDistance[\Granula_1, \Granula_2] \gets $ \CALL{FuzzyDistance}{$\Granula_1, \Granula_2$} 
+ 		\STATE $\mDistance[\Granula_1, \Granula_2] \gets \mDistance[\Granula_2, \Granula_1] \gets \Distance\left(\Granula_1, \Granula_2\right)$ \COMMENT{Eq. \eqref{id:alg:distance:euclidean}}
  		\ENDFOR
  		\ENDFOR\label{alg:MojAlg:loop:end} 
  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
- 		\STATE $i,j \gets $ \CALL{FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$} \COMMENT{$O(\nGranula^2)$}\label{alg:MojAlg:closest}
+ 		\STATE $i,j \gets $ \CALL{\FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$}\label{alg:p} \COMMENT{$O(\nGranula^2)$, Alg. \ref{id:alg:fuzzy-argmin}}\label{alg:MojAlg:closest}
  		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$ \ldots}
  		\STATE $\wC \gets [\,]$ \COMMENT{\ldots\ and a new column $\wC$ for the distance matrix $\mDistance$} 
  		\FOR{each granule $\Granula$ in $\zGranula$}
@@ -939,9 +943,27 @@ $\Centre_{\Klaster\Atrybut}$ is the value of the $\Atrybut$-th attribute in the 
 and finally $m=2$ is the parameter.
 
 
+
+
 Two nested loops  (lines \ref{alg:MojAlg:loop:begin}--\ref{alg:MojAlg:loop:end}) are responsible for elaboration of fuzzy distance between granules. 
 The distances are stored in the distance matrix $\mDistance$. 
 The values in the matrix are \efn s.
+Fuzzy distances between granules are Euclidean and elaborated with the formula:
+\begin{align}
+	\label{id:alg:distance:euclidean}
+	\Distance (\Granula_1, \Granula_2) = \sqrt{\sum_{\Atrybut=1}^{\nAtrybut} 
+		\left( 
+		{\Granula_{1\Atrybut}}_{\relS \left( \Granula_{1\Atrybut} \right)}
+		-
+		{\Granula_{2\Atrybut}}_{\relS \left( \Granula_{2\Atrybut} \right)}
+		\right)^2 }
+		,	
+\end{align}
+where 
+$ {\Granula_{1\Atrybut}}_{\relS \left( \Granula_{1\Atrybut} \right)} $
+is the \efn\ representing the $\Atrybut$-th attribute.
+
+
 
 The crucial part of the algorithm is the  loop (lines \ref{alg:MojAlg:WHILE:begin}--\ref{alg:MojAlg:WHILE:end}) that implements the agglomerative hierarchical clustering of granules.
 In each iteration of the loop, the two closest granules are searched for in the distance matrix $\mDistance$ (line \ref{alg:MojAlg:closest}).
@@ -956,7 +978,7 @@ To get the boolean value, the fuzzy interval value is thresholded with the $\xi$
  
 
 Having found the closest granules, the algorithm merges them into one and updates the distance matrix $\mDistance$ according to the selected type of aggregation method in the \FuzzyAggregation{} procedure (line \ref{alg:MojAlg:aggregation}).
-In the granular single-linkage method, the fuzzy minimum operation is used, while in the granular complete-linkage method, the fuzzy maximum operation is used.
+In the granular single-linkage method, the fuzzy minimum operation (\MinimumRozmyte, Alg. \ref{id:alg:fuzzy-min}) is used, while in the granular complete-linkage method, the fuzzy maximum operation (\MaximumRozmyte, Alg. \ref{id:alg:fuzzy-max}) is used.
 Thus, each iteration reduces the number of granules by one (line \ref{alg:MojAlg:n}), until the expected number of clusters $\nKlaster$ is reached.
 
 The granulation of the input data $\zX$ with the FCM algorithm and transformation of clusters into granules has a time complexity of $O(\nX\nGranula\nAtrybut\nIteracja)$, where $\nX$ is the number of data points and $\nGranula$ number of granules, $\nAtrybut$ stands for the number of attributes (constant for each dataset), and $\nIteracja$ is the number of iterations of the granulation procedure (constant).
@@ -966,12 +988,72 @@ This makes the time complexity of the while loop $O(\nGranula^3)$.
 Finally, the overall time complexity of the \MojAlg{} algorithm is $O(\nX\nGranula + \nGranula^3)$, which is significantly lower than the time complexity of the general agglomerative hierarchical clustering algorithm $O(\nX^3)$, because $\nGranula \ll \nX$.
 
 
+
+
 The algorithm is deterministic if the granulation procedure is also deterministic.
 We use the FCM algorithm for granulation of input data. This step introduces randomness to the algorithm.
 
 % Wyjściem tego kroku jest zbiór granul $\zGranula$ -- obiektów posiadajacych liste $\Atrybut$-elementowa liczb rozmytych, które z kolei zawieraja inFORmacje o wartościach $x$ i $p$. Granule nie maja na stałe określonego kształtu rozszerzalnych liczb rozmytych, które składaja sie na ich wymiary. Kształt jest wiec parametrem dla operacji logicznych na nich wykonywanych. Złożoność czasowa tego kroku wynosi $O(\nX\nGranula)$
  
  %Liczby rozmyte stanowia rozszerzenie liczb ostrych, wiec każda arytmetyczne i logiczna operacja rozmyta zwraca poprawny wynik również wtedy, gdy ich parametrami sa liczby, dla których $p=0$. Implementacja operacji $=_\nPodobienstwo$ w przypadku, gdy obydwie liczby sa ostre, wykonuje zwykła, ostra operacje logiczna $=$, w przeciwnym razie wystapiłoby dzielenie przez 0. Operacja zwraca 1, jeżeli liczby sa równe, 0, jeżeli nie sa zamiast wartości logicznych odpowiednio prawda lub fałsz.
+ 
+ 
+ 
+ \begin{algorithm}[t]
+ 	\caption{\FindIndicesOfTheClosestGranules}
+ 	\label{id:alg:fuzzy-argmin}
+ 	\begin{algorithmic}[1]
+ 		\REQUIRE $\mDistance$: matrix of \efn s
+ 		\REQUIRE $\wPunkt$: wektor indeksów, dla których znajdowane jest minimum \ksremark{Tego nie rozumiem.}, 
+ 		\REQUIRE $\Relacja$: type of relation
+ 		\REQUIRE $\xi$: threshold 
+ 		\STATE minimum $\gets \infty_{S(0)}$  \COMMENT{\efn}
+ 		\STATE $(w, k) \gets (0, 0)$  \COMMENT{row and column indices of the minimal value in $\mDistance$}
+ 		\FOR{$i = 1$ to $|\wPunkt| - 1$}
+ 		\FOR{$j = i + 1$ to $|\wPunkt|$}
+ 		\STATE $p_w \gets \wPunkt[i]$
+ 		\STATE $p_k \gets \wPunkt[j]$
+ 		\IF{($\mDistance[p_w][p_k] \lS $ result) $> \xi$}
+ 		\STATE minimum $\gets \mX[p_w][p_k]$
+ 		\STATE $(w, k) \gets (p_w, p_k)$
+ 		\ENDIF
+ 		\ENDFOR
+ 		\ENDFOR
+ 		\RETURN $(w, k)$   
+ 	\end{algorithmic}
+ \end{algorithm}
+ 
+ \begin{algorithm}[t]
+ 	\caption{\MinimumRozmyte}
+ 	\label{id:alg:fuzzy-min}
+ 	\begin{algorithmic}[1]
+ 		\REQUIRE $a, b$: \efn s to compare
+ 		\REQUIRE $\Relacja$: type of relation for $\relS$
+ 		\REQUIRE $\xi$: threshold 
+ 		\IF{$(a \lS b) > \xi$}
+ 		\RETURN $a$
+ 		\ELSE
+ 		\RETURN $b$
+ 		\ENDIF 
+ 	\end{algorithmic}
+ \end{algorithm}
+ 
+  \begin{algorithm}[t]
+ 	\caption{\MaximumRozmyte}
+ 	\label{id:alg:fuzzy-max}
+ 	\begin{algorithmic}[1]
+ 		\REQUIRE $a, b$: \efn s to compare
+ 		\REQUIRE $\Relacja$: type of relation for $\relS$
+ 		\REQUIRE $\xi$: threshold
+ 		\IF{$(a \gS b) > \xi$}
+ 		\RETURN $a$
+ 		\ELSE
+ 		\RETURN $b$
+ 		\ENDIF 
+ 	\end{algorithmic}
+ \end{algorithm}
+ 
+  
  
 \section{Experiments}
 
@@ -980,7 +1062,8 @@ The Python implementation of the \MojAlg\ algorithm is available at the reposito
 
 \subsection{Datasets}
 
-Two groups of datasets are used in the experiments. The first group are synthetic labelled dataset in six shapes (\blobs, \circles, \corners, \crescents, \laguna and \spheres) and eight sizes (1000, 2000, 5000, 10000, 20000, 30000, 40000 and 50000 elements). The data is visualized in Fig.~\ref{fig:data-shapes}.
+Two groups of datasets are used in the experiments. The first group are synthetic labelled dataset in six shapes (\blobs, \circles, \corners, \crescents, \laguna and \spheres). % and eight sizes (1000, 2000, 5000, 10000, 20000, 30000, 40000 and 50000 elements). 
+The data is visualized in Fig.~\ref{fig:data-shapes}.
 These dataset present non hyperellipsoid clusters.
 They cannot be correctly identified with the FCM family algorithms, however, they are easily recognisable in plots. 
 
@@ -1014,13 +1097,10 @@ In our experiments, we use the columns for the latitude and longitude.
 The clustering time is measured for both the general agglomerative hierarchical clustering algorithm and the proposed granular agglomerative hierarchical clustering algorithm \MojAlg{}.
 The experiments were run for various number of input data points and various number of granules.
 
-All experiments confirm the linear time complexity of \MojAlg{} algorithm. 
+The experiments confirm the linear time complexity of \MojAlg{} algorithm. 
 
 
-
-
-
-Tables~\ref{id:tab:comparing-times} and~\ref{id:tab:comparing-times-sklearn} compare the average execution times of the proposed \MojAlg{} against the baseline \abbrAgglomerativeClustering{} implementation and the optimized \(\texttt{scikit-learn}\) library, respectively. To verify the statistical significance of the observed differences, a two-tailed Welch's \(t\)-test (\(\alpha = 0.05\)) was conducted between the baseline and each granule configuration. As shown in Table~\ref{id:tab:comparing-times}, \MojAlg{} achieves a statistically significant reduction in runtime across almost all tested dataset sizes, with the sole exception of the smallest configuration (\(500\) samples and \(200\) granules), where the granulation overhead outweighs the clustering speedup. Furthermore, when compared against the highly optimized \(\texttt{scikit-learn}\) implementation (Table~\ref{id:tab:comparing-times-sklearn}), the proposed method exhibits higher execution times for smaller datasets (up to \(10{,}000\) samples) due to the initial overhead of granule formation. However, as the dataset size scales beyond \(20{,}000\) samples, \MojAlg{} demonstrates substantially better scalability, yielding statistically significant speedups across all granule counts for datasets of \(40{,}000\) and \(50{,}000\) samples. 
+Tables~\ref{id:tab:comparing-times} and~\ref{id:tab:comparing-times-sklearn} compare the average execution times of the proposed \MojAlg{} against the baseline \abbrAgglomerativeClustering{} implementation and the optimized \(\texttt{scikit-learn}\) library, respectively. To verify the statistical significance of the observed differences, a two-tailed Welch's \(t\)-test (\(\alpha = 0.05\)) was conducted between the baseline and each granule configuration. As shown in Table~\ref{id:tab:comparing-times}, \MojAlg{} achieves a statistically significant reduction in runtime across almost all tested dataset sizes, with the sole exception of the smallest configuration (500 samples and 200 granules), where the granulation overhead outweighs the clustering speedup. Furthermore, when compared against the highly optimized \(\texttt{scikit-learn}\) implementation (Table~\ref{id:tab:comparing-times-sklearn}), the proposed method exhibits higher execution times for smaller datasets (up to \(10{,}000\) samples) due to the initial overhead of granule formation. However, as the dataset size scales beyond \(20{,}000\) samples, \MojAlg{} demonstrates substantially better scalability, yielding statistically significant speedups across all granule counts for datasets of \(40{,}000\) and \(50{,}000\) samples. 
 
 An interesting issue needs a short comment. 
 The memory complexity of FCM must be taken into account: the algorithm allocates a membership array of float\-ing-point numbers with size $\nGranula \times \nX$. 
@@ -1076,7 +1156,7 @@ show that for a combination of large numbers of data points and granules, the ex
 		\cmidrule(lr){3-5}
 		{data size} & {\abbrAgglomerativeClustering} & {50}  & {100}  & {200}   \\
 		\midrule
-%		500  &   251.59 +- 22.33   &  72.32 +- 8.22\textsuperscript{$\downarrow$}  &  169.55 +- 11.37\textsuperscript{$\downarrow$} &  518.02 +- 17.64\textsuperscript{$\uparrow$}   \\
+		500  &   251.59 +- 22.33   &  72.32 +- 8.22\textsuperscript{$\downarrow$}  &  169.55 +- 11.37\textsuperscript{$\downarrow$} &  518.02 +- 17.64\textsuperscript{$\uparrow$}   \\
 		1000 &  1080.16 +- 12.08   & 132.31 +- 9.05\textsuperscript{$\downarrow$}  &  287.60 +- 9.43\textsuperscript{$\downarrow$}  &  947.79 +- 14.41\textsuperscript{$\downarrow$} \\
 		1500 &  2691.36 +- 22.95   & 189.20 +- 9.22\textsuperscript{$\downarrow$}  &  538.50 +- 2.56\textsuperscript{$\downarrow$}  & 1264.34 +- 19.71\textsuperscript{$\downarrow$} \\
 		2000 &  6797.01 +- 76.50   & 277.09 +- 8.68\textsuperscript{$\downarrow$}  &  705.27 +- 16.00\textsuperscript{$\downarrow$} & 1587.74 +- 3.94\textsuperscript{$\downarrow$}  \\
@@ -1136,6 +1216,7 @@ show that for a combination of large numbers of data points and granules, the ex
 % 	\end{tabular}
 % \end{table*}
 
+\ksremark{Zmieniłem w tab. \ref{id:tab:comparing-times-sklearn} \abbrAgglomerativeClustering\ na \texttt{scikit-learn}.}
 \begin{table*}
 	\centering
 	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers. Symbols $\downarrow$ and $\uparrow$ denote statistically significant decrease (speedup) and increase (slowdown) in execution time, respectively, compared to \abbrAgglomerativeClustering{} (Welch's $t$-test, $\alpha = 0.05$).}
@@ -1155,7 +1236,7 @@ show that for a combination of large numbers of data points and granules, the ex
 		\toprule
 		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
 		\cmidrule(lr){3-5}
-		{data size} & {\abbrAgglomerativeClustering} & {50}  & {100}  & {200}   \\
+		{data size} & {\texttt{scikit-learn}} & {50}  & {100}  & {200}   \\
 		\midrule
 		1000 &    27.79 +- 35.47  &  134.46 +- 11.00\textsuperscript{$\uparrow$}   &   280.65 +- 7.95\textsuperscript{$\uparrow$}   &   944.31 +- 15.93\textsuperscript{$\uparrow$}   \\
 		2000 &    37.43 +- 7.50   &  246.50 +- 10.08\textsuperscript{$\uparrow$}   &   696.22 +- 5.35\textsuperscript{$\uparrow$}   &  1606.10 +- 23.59\textsuperscript{$\uparrow$}   \\
@@ -1321,29 +1402,29 @@ The expected labels $\wEtykietaExp_\X$ are considered as the ground truth, while
 
 The total accuracy $\accuracy$ is elaborated from the confusion matrix $\mConfusionMatrix = \{\ConfusionMatrix_{ij}\}$ as
  \begin{align}
- 	\accuracy = \frac{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{ii}}{\sum_{i=0}^{\nKlaster}\sum_{j=0}^{\nKlaster}\ConfusionMatrix_{ij}} 
- 	 = \frac{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{ii}}{\nX},
+ 	\accuracy = \frac{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{ii}}{\sum_{i=1}^{\nKlaster}\sum_{j=1}^{\nKlaster}\ConfusionMatrix_{ij}} 
+ 	 = \frac{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{ii}}{\nX},
  \end{align}
  where $\nX$ is the number of data points.
 The recall $\recall$ and precision $\precision$ are first calculated separately for each cluster $\klaster$: 
  %
  \begin{align}
- 	\recall_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{\klaster i}},
+ 	\recall_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{\klaster i}},
  	\label{eq:recall}
  \end{align}
  %
  \begin{align}
- 	\precision_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{i \klaster}}.
+ 	\precision_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{i \klaster}}.
  	\label{eq:precision}
  \end{align}
  %
  The recall $\recall$ and precision $\precision$ for the whole clustering are calculated as the arithmetic mean of the partial metrics:
  \begin{align}
- 	\recall = \frac{\sum_{i=0}^{\nKlaster}\recall_{i}}{\nKlaster},
+ 	\recall = \frac{\sum_{i=1}^{\nKlaster}\recall_{i}}{\nKlaster},
  \end{align}
  where $\nKlaster$ is the number of clusters, and
  \begin{align}
- 	\precision = \frac{\sum_{i=0}^{\nKlaster}\precision_{i}}{\nKlaster}.
+ 	\precision = \frac{\sum_{i=1}^{\nKlaster}\precision_{i}}{\nKlaster}.
  \end{align}
  %
  
@@ -2058,7 +2139,7 @@ This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present t
 The paper presents a novel granular algorithm for hierarchical agglomerative clustering \MojAlg\ with granules based on \efn s.
 Crisp agglomerative algorithms suffer from high computational complexity. 
 This feature makes them unsuitable for large data sets. 
-\MojAlg\ reduces the size of the input data without losing information. 
+\MojAlg\ reduces the size of the input data while preserving the information represented in granules. 
 The original input data points are aggregated into information granules. 
 The algorithm runs on granules based on \efn s.
 The \efn s enable arithmetic operations with\-out any need for any iterative procedures. 
