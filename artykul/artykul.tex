@@ -236,7 +236,7 @@ Its main problem is high complexity.
 In order to reduce it, we propose application of granular computing.
 In our granular approach, an agglomerative clustering procedure is run not on crisp numbers, but on the granules represented with \efn s.
 \Efn s are a computationally effective formalism of fuzzy numbers.	
-The granular hierarchical agglomerative clustering algorithm has reduces time complexity while producing the same clusters as its crisp counterpart.
+The granular hierarchical agglomerative clustering algorithm has reduced time complexity while producing the same clusters as its crisp counterpart.
 The paper is accompanied with numerical examples.
 
 \end{abstract}
@@ -275,7 +275,7 @@ First, for some fuzzy sets (eg. Gaussian fuzzy sets), iterative numerical proced
 Second, for certain fuzzy sets and operations (eg. multiplication with triangular fuzzy sets), the fuzzy set resulting from an operation does not preserve the properties of the operands, meaning that the set of fuzzy numbers with operations is not complete. 
 Finally, multiple arithmetical operations cause a spread of fuzziness; the more operations are run, the more fuzzy the result becomes, eventually moving even beyond reasonable interpretability.
 
-In this paper, we would like to address these two problems.
+In this paper, we would like to address these three problems.
 We would like to use granular approach to accelerate hierarchical clustering algorithms with extensional fuzzy numbers that are a computationally effective formalism of fuzzy numbers.
 
 In the paper, we use the following mathematical notation.
@@ -345,7 +345,7 @@ However, there are some limitations of these algorithms, eg. SLINK cannot handle
 In contrast, the FCM algorithm has a time complexity of $O(n)$, which is significantly lower.
 
 \subsection{Granular computing}
-Lofti Zadeh introduced a new paradigm of computation based on informative granules \cite{id:Zadeh1979Fuzzy}.
+Lotfi Zadeh introduced a new paradigm of computation based on informative granules \cite{id:Zadeh1979Fuzzy}.
 This is an abstraction that fills the gap between numbers and human concepts. 
 Humans commonly do not operate on numbers in every day life. 
 %We simply operate on concepts that can be described with numbers. 
@@ -375,7 +375,7 @@ The next level of abstraction over informative granules is the triarchic theory 
 philosophical, methodological, and computational  \cite{id:Yao2016triarchic}.
 This is a base of the three-way decision approach \cite{id:Yao2009Three,id:Yao2011Superiority,id:Siminski20233WDNFS,id:Ptas2026Art,id:Siminski2026Towards}.
 
-In our approach, we represents informative granules with \efn s.
+In our approach, we represent informative granules with \efn s.
  
 
 \subsubsection{\Efn s}
@@ -389,13 +389,13 @@ It has some advantages such as \cite{id:Siminski2026Arithmetic}:
 \begin{itemize}
    \item \Efn s are complete with respect to the arithmetic operations: the result of an operation on \efn s is a \efn.
    \item The infinite support of a fuzzy number is allowed.
-   \item There is no spread of fuzziness: interative operations on \efn s do not increase the vagueness of the result. 
+   \item There is no spread of fuzziness: interactive operations on \efn s do not increase the vagueness of the result. 
    \item The computational overload of extensional fuzzy numbers is very low: no discretisation, no integration, no iterative procedures are needed.
    \item Infinite number of types of \efn s can be easily constructed with various fuzzy $\tnorm$-similarity relations.
 \end{itemize}
 
-\Efn s can be constructed with any fuzzy $\tnorm$-similarity relation that is defined as a left continuous $t$-norm that is reflexive, symmetric and satisfies the triangle property \cite{id:Siminski2026Arithmetic}.
-$\tnorm$-similarity relations that correspond with common fuzzy sets are \cite{id:Siminski2026Arithmetic}:
+\Efn s can be constructed with any fuzzy $\tnorm$-similarity relation $\Relacja$ that is defined as a left continuous $t$-norm that is reflexive, symmetric and satisfies the triangle property.
+$\tnorm$-similarity relations that correspond with common fuzzy sets are:
 \begin{itemize}
    \item for symmetric triangular fuzzy sets (Fig. \ref{fig:S:t})
 	   \begin{align}
@@ -523,7 +523,7 @@ for example
 	-\left(x_{S}\right) & = \left(-x\right)_{S} \\
 	\left(x_{S}\right)^{-1} & = \left(1/x\right)_{S}, \qquad \text{for } x_S \neq 0_S
 \end{align}
-A two-argument arithmetical operation $\op$ on \efn s is defined as \cite{id:Siminski2026Arithmetic}:
+A two-argument arithmetical operation $\op$ on \efn s is defined as:
 \begin{align}
 	x_{S(p_x)} \op y_{S(p_y)} = (x \op y)_{\max\{p_x,p_y\}},
 \end{align}
@@ -592,7 +592,7 @@ The fuzzy operator $\leqslantS$ is defined as:
 	\end{cases}.
 	\label{eq:leqslantS}
 \end{align}
-The symmetric operators are defined analogously \cite{id:Siminski2026Arithmetic}.
+The symmetric operators are defined analogously.
 An interesting issue of \efn s are multiple zeroes in contrast to the extension principle which always constructs only one zero.
  
 
@@ -896,7 +896,7 @@ In our approach, the granules are represented as extensional fuzzy numbers.
  		\REQUIRE $\zX$: input data
  		\REQUIRE $\nGranula$: number of granules 
  		\REQUIRE $\nKlaster$: expected number of clusters 
- 		\REQUIRE $r$: type of the $\tnorm$-relation
+ 		\REQUIRE $\Relacja$: type of the $\tnorm$-relation
  		\REQUIRE $\xi$: threshold for the fuzzy minimum operation
  		\STATE $\mCentre, \mMembership \gets $ \CALL{FCM}{$\zX, \nGranula$} \COMMENT{$O(\nX\nGranula)$}\label{alg:MojAlg:fcm}
  		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, r$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
@@ -907,11 +907,11 @@ In our approach, the granules are represented as extensional fuzzy numbers.
  		\ENDFOR\label{alg:MojAlg:loop:end} 
  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
- 		\STATE $i,j \gets $ \CALL{FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, r, \xi$} \COMMENT{$O(\nGranula^2)$}\label{alg:MojAlg:closest}
+ 		\STATE $i,j \gets $ \CALL{FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$} \COMMENT{$O(\nGranula^2)$}\label{alg:MojAlg:closest}
  		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$ \ldots}
  		\STATE $\wC \gets [\,]$ \COMMENT{\ldots\ and a new column $\wC$ for the distance matrix $\mDistance$} 
  		\FOR{each granule $\Granula$ in $\zGranula$}
- 		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], r, \xi$} \label{alg:MojAlg:aggregation}
+ 		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
  		\ENDFOR
  		\STATE remove the $i$-th and $j$-th rows and columns from the matrix $\mDistance$ 
  		\STATE add the new row $\wR$ and column $\wC$ to the distance matrix $\mDistance$
@@ -925,7 +925,7 @@ In the first step (line \ref{alg:MojAlg:fcm} in Alg. \ref{alg:MojAlg}), the orig
 FCM returns the matrix of centres $\mCentre$ of   clusters and the matrix $\mMembership$ of memberships of data points to clusters.
 The obtained results are then transformed into a set of granules $\zGranula$ with the \CtoG\ procedure (line \ref{alg:MojAlg:TransFORmToGranules} in Alg. \ref{alg:MojAlg}).
 %
-Each attribute $\Atrybut$ in a granule $\Granula$ is represented with an \efn\ define by two parameters:
+Each attribute $\Atrybut$ in a granule $\Granula$ is represented with an \efn\ defined by two parameters:
 the centre  $\Centre_{\Klaster\Atrybut}$ (taken directly from $\mCentre$) of the $\Atrybut$-th attribute in the $\Klaster$-th granule
 and 
 the fuzziness $p_{\Klaster\Atrybut}$ which is calculated based on the memberships $\mMembership$ of data points to clusters with the following formula:
@@ -959,8 +959,8 @@ Having found the closest granules, the algorithm merges them into one and update
 In the granular single-linkage method, the fuzzy minimum operation is used, while in the granular complete-linkage method, the fuzzy maximum operation is used.
 Thus, each iteration reduces the number of granules by one (line \ref{alg:MojAlg:n}), until the expected number of clusters $\nKlaster$ is reached.
 
-The granulation of the input data $\zX$ with the FCM algorithm and tranformation of clusters into granules has a time complexity of $O(\nX\nGranula)$, where $\nX$ is the number of data points and $\nGranula$ number of granules.
-The most time-consuming part of the algorithm is the while loop, which has to be executed $\nGranula - \nKlaster$ times. 
+The granulation of the input data $\zX$ with the FCM algorithm and transformation of clusters into granules has a time complexity of $O(\nX\nGranula\nAtrybut\nIteracja)$, where $\nX$ is the number of data points and $\nGranula$ number of granules, $\nAtrybut$ stands for the number of attributes (constant for each dataset), and $\nIteracja$ is the number of iterations of the granulation procedure (constant).
+The most time-consuming part of the agglomerative clustering algorithm is the while loop, which has to be executed $\nGranula - \nKlaster$ times. 
 In each iteration, the algorithm has to find the two closest granules in the distance matrix $\mDistance$, which has a size of $\nGranula \times \nGranula$.
 This makes the time complexity of the while loop $O(\nGranula^3)$. 
 Finally, the overall time complexity of the \MojAlg{} algorithm is $O(\nX\nGranula + \nGranula^3)$, which is significantly lower than the time complexity of the general agglomerative hierarchical clustering algorithm $O(\nX^3)$, because $\nGranula \ll \nX$.
@@ -996,9 +996,10 @@ In our experiments, we use the columns for the latitude and longitude.
  \begin{figure}
  	\centering
  	\includegraphics[width=0.5\textwidth]{\graf/data_shapes_labels_grayscale.pdf}
- 	\caption{Visualization of synthetic datasets of size 1000. Points of the same color belong to the same target cluster.}
+ 	\caption{Visualisation of synthetic datasets of size 1000. Points of the same colour belong to the same target cluster.}
  	\label{fig:data-shapes}
  \end{figure}
+ \ksremark{Na rys. \ref{fig:data-shapes} mamy `laguna' zamiast `lagoon'.}
 
  \begin{figure}
  	\centering
@@ -1180,7 +1181,7 @@ show that for a combination of large numbers of data points and granules, the ex
          height=0.45\textwidth,
          legend style={at={(0.7,0.95)}},
          ]
-         \addplot[mark=*]        table[x=n,y=sl]    {\jobname-scikit.data}; \addlegendentry{\abbrAgglomerativeClustering};
+         \addplot[mark=*]        table[x=n,y=sl]    {\jobname-scikit.data}; \addlegendentry{\texttt{scikit-learn}};
          \addplot[mark=triangle] table[x=n,y=G50]   {\jobname-scikit.data}; \addlegendentry{\MojAlg{} 50 grs};
          \addplot[mark=square]   table[x=n,y=G100]  {\jobname-scikit.data}; \addlegendentry{\MojAlg{} 100 grs};
          \addplot[mark=o]        table[x=n,y=G200]  {\jobname-scikit.data}; \addlegendentry{\MojAlg{} 200 grs};
@@ -1189,7 +1190,9 @@ show that for a combination of large numbers of data points and granules, the ex
  	\caption{Comparison of average execution times of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers.}
  	\label{id:fig:comparing-times-sklearn}
 \end{figure}
+\ksremark{Na rys. \ref{id:fig:comparing-times-sklearn} zmieniłem \abbrAgglomerativeClustering\ na \texttt{scikit-learn}. Czy tak ma być?}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
  
  \begin{table}
  	\centering
@@ -1334,7 +1337,7 @@ The recall $\recall$ and precision $\precision$ are first calculated separately 
  	\label{eq:precision}
  \end{align}
  %
- The the recall $\recall$ and precision $\precision$ for the whole clustering are calculated as the arithmetic mean of the partial metrics:
+ The recall $\recall$ and precision $\precision$ for the whole clustering are calculated as the arithmetic mean of the partial metrics:
  \begin{align}
  	\recall = \frac{\sum_{i=0}^{\nKlaster}\recall_{i}}{\nKlaster},
  \end{align}
@@ -1892,9 +1895,9 @@ However, it never drops to zero because of the infinite support of these fuzzy n
 The results for 100 and 200 granules and $\xi \in \{0.1, 0.5\}$ show the \MojAlg\ algorithm has successfully identified the clusters.
 However, for the \circles\ the algorithm succeeded also for  50 granules and $\xi \neq 0.9$, 
 for \crescents\ for all $\xi$'s in 50 granules,
-for \laguna\ for all $\xi$'s in 50 and 100 granules,
+for \laguna\ for all $\xi$'s in 50 and 100 granules.
 We can see the problem occurs for lower numbers of granules and for higher values of the $\xi$ parameter. 
-Actually, that are two faces of the same phenomenon.
+Actually, these are two faces of the same phenomenon.
 If the number of granules is lower, the granules become more fuzzy.
 In such a case the fuzzy distances between fuzzy granules are indistinguishable and the search for a pair of the closest granules fails. 
 For higher values of $\xi$ the fuzziness of granules plays more important role in comparison of distances and causes the same problem with the indistinguishability.
@@ -1905,13 +1908,13 @@ The results (Fig. \ref{fig:blobs:1000e}) are not very successful.
 Only for 50 granules the algorithm elaborates correct clusters. 
 But the problem here is not the algorithm itself (hierarchical agglomerative clustering) but the granulation procedure. 
 The dataset is composed of one huge cluster and two tiny clusters in the right upper and lower parts. 
-For larger number of granules, the granulation procedure does not locate any granule in within these tiny clusters. 
+For larger number of granules, the granulation procedure does not locate any granule within these tiny clusters. 
 In such a case the hierarchical agglomeration cannot address these groups of data.
 
 
-The lower results of clusterization of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. 
+The lower results of clustering of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. 
 For smaller datasets, all clusters are clearly separated. 
-For larger datasets, the middle two clusters are joined, the datapoints in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
+For larger datasets, the middle two clusters are joined, the data points in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
 
 The impact of fuzzy relation type is the least pronounced. For each dataset, 100\% (or almost 100\% in \blobs{} and \laguna{} cases) accuracy can be achieved with any of the 3 relation types. However, there are differences when every parameter combination is taken into account: the total average accuracy is then highest for triangular relation and lowest for exponential relation. 
 
@@ -2053,9 +2056,9 @@ This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present t
 
 
 The paper presents a novel granular algorithm for hierarchical agglomerative clustering \MojAlg\ with granules based on \efn s.
-Crisp agglomerative algorithm suffer from high computational complexity. 
+Crisp agglomerative algorithms suffer from high computational complexity. 
 This feature makes them unsuitable for large data sets. 
-\MojAlg\ reduces the size of the input data without loosing information. 
+\MojAlg\ reduces the size of the input data without losing information. 
 The original input data points are aggregated into information granules. 
 The algorithm runs on granules based on \efn s.
 The \efn s enable arithmetic operations with\-out any need for any iterative procedures. 
