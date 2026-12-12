@@ -892,8 +892,39 @@ In our approach, the granules are represented as extensional fuzzy numbers.
 % 	\end{algorithmic}
 % \end{algorithm}
  
- \ksremark{Co oznacza parameter $\wPunkt$ w linii \ref{alg:p} w alg. \ref{alg:MojAlg}?}
- \begin{algorithm}[!t]
+ \ksremark{Co oznacza parameter $\wPunkt$ w linii \ref{alg:p} w alg. \ref{alg:MojAlg}?} \zlremark{Czy tak jest w porzadku?}
+%  \begin{algorithm}[!t]
+%  	\caption{\MojAlg{} -- granular agglomerative hierarchical clustering}
+%  	\label{alg:MojAlg}
+%  	\begin{algorithmic}[1]
+%  		\REQUIRE $\zX$: input data
+%  		\REQUIRE $\nGranula$: number of granules 
+%  		\REQUIRE $\nKlaster$: expected number of clusters 
+%  		\REQUIRE $\Relacja$: type of the $\tnorm$-relation
+%  		\REQUIRE $\xi$: threshold for the fuzzy minimum operation
+%  		\STATE $\mCentre, \mMembership \gets $ \CALL{FCM}{$\zX, \nGranula$} \COMMENT{$O(\nX\nGranula)$}\label{alg:MojAlg:fcm}
+%  		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, \Relacja$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
+%  		\FOR{each granule $\Granula_1$ in $\zGranula$}\label{alg:MojAlg:loop:begin} 
+%  		\FOR{each granule $\Granula_2 \neq \Granula_1$ in $\zGranula$}
+%  		\STATE $\mDistance[\Granula_1, \Granula_2] \gets \mDistance[\Granula_2, \Granula_1] \gets \Distance\left(\Granula_1, \Granula_2\right)$ \COMMENT{Eq. \eqref{id:alg:distance:euclidean}}
+%  		\ENDFOR
+%  		\ENDFOR\label{alg:MojAlg:loop:end} 
+%  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
+%  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
+%  		\STATE $i,j \gets $ \CALL{\FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$}\label{alg:p} \COMMENT{$O(\nGranula^2)$, Alg. \ref{id:alg:fuzzy-argmin}}\label{alg:MojAlg:closest}
+%  		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$ \ldots}
+%  		\STATE $\wC \gets [\,]$ \COMMENT{\ldots\ and a new column $\wC$ for the distance matrix $\mDistance$} 
+%  		\FOR{each granule $\Granula$ in $\zGranula$}
+%  		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
+%  		\ENDFOR
+%  		\STATE remove the $i$-th and $j$-th rows and columns from the matrix $\mDistance$ 
+%  		\STATE add the new row $\wR$ and column $\wC$ to the distance matrix $\mDistance$
+%  		\STATE $n \gets n - 1$ \COMMENT{update the number of clusters}\label{alg:MojAlg:n}
+%  		\ENDWHILE\label{alg:MojAlg:WHILE:end}
+%  	\end{algorithmic}
+%  \end{algorithm}
+
+\begin{algorithm}[!t]
  	\caption{\MojAlg{} -- granular agglomerative hierarchical clustering}
  	\label{alg:MojAlg}
  	\begin{algorithmic}[1]
@@ -910,17 +941,18 @@ In our approach, the granules are represented as extensional fuzzy numbers.
  		\ENDFOR
  		\ENDFOR\label{alg:MojAlg:loop:end} 
  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
+		\STATE $\wPunkt \gets [1, 2, ..., n - 1, n]$ \COMMENT{indices that will be looped through when finding closest granules}
+		\STATE $\wLabel \gets [1, 2, ..., n - 1, n]$ \COMMENT{labels: granule $\Granula_k$ is labelled $\Label_k$}
  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
  		\STATE $i,j \gets $ \CALL{\FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$}\label{alg:p} \COMMENT{$O(\nGranula^2)$, Alg. \ref{id:alg:fuzzy-argmin}}\label{alg:MojAlg:closest}
- 		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$ \ldots}
- 		\STATE $\wC \gets [\,]$ \COMMENT{\ldots\ and a new column $\wC$ for the distance matrix $\mDistance$} 
- 		\FOR{each granule $\Granula$ in $\zGranula$}
- 		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
+ 		\STATE $\wPunkt \gets \wPunkt \setminus j$ 
+ 		\FOR{each index $\Punkt$ in $\wPunkt$}
+ 		\STATE $\mDistance[i, p] = \mDistance[p, i] = $ \CALL{\MinimumRozmyte}{$\mDistance[i, \Punkt], \mDistance[j, \Punkt], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
  		\ENDFOR
- 		\STATE remove the $i$-th and $j$-th rows and columns from the matrix $\mDistance$ 
- 		\STATE add the new row $\wR$ and column $\wC$ to the distance matrix $\mDistance$
+ 		\STATE change each label of value $j$ in vector $\wLabel$ to value $i$
  		\STATE $n \gets n - 1$ \COMMENT{update the number of clusters}\label{alg:MojAlg:n}
  		\ENDWHILE\label{alg:MojAlg:WHILE:end}
+		\STATE map labels in vector $\wLabel$ to sequential numbers
  	\end{algorithmic}
  \end{algorithm}
  
@@ -1004,7 +1036,7 @@ We use the FCM algorithm for granulation of input data. This step introduces ran
  	\label{id:alg:fuzzy-argmin}
  	\begin{algorithmic}[1]
  		\REQUIRE $\mDistance$: matrix of \efn s
- 		\REQUIRE $\wPunkt$: wektor indeksów, dla których znajdowane jest minimum \ksremark{Tego nie rozumiem.}, 
+ 		\REQUIRE $\wPunkt$: vector of $\mDistance$'s indices to loop through, other indices are skipped \ksremark{Tego nie rozumiem.} \zlremark{Czy tak jest w porzadku?}, 
  		\REQUIRE $\Relacja$: type of relation
  		\REQUIRE $\xi$: threshold 
  		\STATE minimum $\gets \infty_{S(0)}$  \COMMENT{\efn}
@@ -1082,7 +1114,6 @@ In our experiments, we use the columns for the latitude and longitude.
  	\caption{Visualisation of synthetic datasets of size 1000. Points of the same colour belong to the same target cluster.}
  	\label{fig:data-shapes}
  \end{figure}
- \ksremark{Na rys. \ref{fig:data-shapes} mamy `laguna' zamiast `lagoon'.}
 
  \begin{figure}
  	\centering
@@ -1215,8 +1246,6 @@ show that for a combination of large numbers of data points and granules, the ex
 % 		\bottomrule
 % 	\end{tabular}
 % \end{table*}
-
-\ksremark{Zmieniłem w tab. \ref{id:tab:comparing-times-sklearn} \abbrAgglomerativeClustering\ na \texttt{scikit-learn}.}
 \begin{table*}
 	\centering
 	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers. Symbols $\downarrow$ and $\uparrow$ denote statistically significant decrease (speedup) and increase (slowdown) in execution time, respectively, compared to \abbrAgglomerativeClustering{} (Welch's $t$-test, $\alpha = 0.05$).}
@@ -1271,7 +1300,6 @@ show that for a combination of large numbers of data points and granules, the ex
  	\caption{Comparison of average execution times of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers.}
  	\label{id:fig:comparing-times-sklearn}
 \end{figure}
-\ksremark{Na rys. \ref{id:fig:comparing-times-sklearn} zmieniłem \abbrAgglomerativeClustering\ na \texttt{scikit-learn}. Czy tak ma być?}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
  
