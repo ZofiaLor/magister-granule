@@ -68,7 +68,7 @@
 \newcommand{\circles}{\dataset{circles}}
 \newcommand{\corners}{\dataset{corners}}
 \newcommand{\crescents}{\dataset{crescents}}
-\newcommand{\laguna}{\dataset{laguna}}
+\newcommand{\laguna}{\dataset{lagoon}}
 \newcommand{\spheres}{\dataset{spheres}}
 \newcommand{\gowalla}{\dataset{gowalla}}
 \newcommand{\brightkite}{\dataset{brightkite}}
@@ -83,6 +83,9 @@
 \newcommand{\MojHierAlg}{\procedura{FuzzyAgglo}}
 \newcommand{\CtoG}{\procedura{ClustersToGranules}}
 \newcommand{\FuzzyAggregation}{\procedura{FuzzyAggregation}}
+\newcommand{\FindIndicesOfTheClosestGranules}{\procedura{FindIndices}}
+\newcommand{\MinimumRozmyte}{\procedura{FuzzyMin}}
+\newcommand{\MaximumRozmyte}{\procedura{FuzzyMax}}
 \newcommand{\dendrogram}{d} 
 \newcommand{\CALL}[2]{\procedura{#1}(#2)}
 
@@ -102,7 +105,7 @@
 \newcommand{\FR}[2]{\FRsymbol\left(#1,#2\right)}
 \newcommand{\ksR}[3]{#1\left(#2,#3\right)}
 
-\newcommand{\repo}{\url{https://github.com/ZofiaLor/magister-granule}}
+\newcommand{\repo}{\url{https://github.com/ZofiaLor/GrAgglo}}
 
 %
 %\newcommand{\AnnRef}{$\largecircle$}
@@ -177,28 +180,28 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
 \begin{filecontents}{\jobname-times.data} 
       n    & sl     & G50 & G100 & G200 
- 		500  &   256.15 &  79.31 &  166.93 &  527.55 
-		1000 &  1092.40 & 131.34 &  300.99 &  944.47 
-		1500 &  2725.91 & 189.25 &  564.14 & 1269.19 
-		2000 &  7125.25 & 280.46 &  664.66 & 1546.45 
-		2500 & 14676.58 & 331.97 &  821.36 & 1848.87 
-		3000 & 24289.29 & 474.25 & 1000.07 & 2197.36 
-		3500 & 36747.48 & 554.55 & 1122.44 & 2546.56 
-		4000 & 52439.32 & 629.62 & 1310.48 & 2901.85 
-		4500 & 71895.08 & 696.23 & 1460.06 & 3233.01 
-		5000 & 95497.87 & 778.06 & 1590.62 & 3540.35 
+ 		500  &   251.59 &  72.32 &  169.55 &  518.02 
+		1000 &  1080.16 & 132.31 & 287.60 & 947.79 
+		1500 &  2691.36 & 189.20 & 538.50 & 1264.34 
+		2000 &  6797.01 & 277.09 & 705.27 & 1587.74 
+		2500 & 14227.63 & 330.39 & 871.76 & 1932.56 
+		3000 & 23583.55 & 504.89 & 1018.32 & 2284.54 
+		3500 & 36709.59 & 587.60 & 1185.16 & 2640.83 
+		4000 & 54158.02 & 641.14 & 1294.93 & 2839.24 
+		4500 & 70729.30 & 695.93 & 1426.35 & 3158.12 
+		5000 & 96960.01 & 814.11 & 1634.95 & 3573.75 
 \end{filecontents}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
 \begin{filecontents}{\jobname-scikit.data} 
        n    & sl     & G50 & G100 & G200 
- 		 1000 &    27.68 &  140.37 &   278.82 &   922.37 \\
-		 2000 &    39.44 &  252.88 &   662.75 &  1488.29 \\
-	 	 5000 &   312.70 &  774.75 &  1535.61 &  3344.13 \\
-		10000 &  1425.18 & 1465.33 &  3017.63 &  6566.77 \\
-		20000 &  6434.67 & 2925.11 &  6101.59 & 13076.91 \\
-		30000 & 15171.27 & 4659.39 &  9518.74 & 20115.51 \\
-		40000 & 29034.08 & 6226.38 & 12677.87 & 26848.27 \\
-		50000 & 47815.40 & 7811.42 & 15775.42 & 33288.67 \\
+ 		 1000 &    27.79 &  134.46 &   280.65 &   944.31 \\
+		 2000 &    37.43 &  246.50 &   696.22 &  1606.10 \\
+	 	 5000 &   297.81 &  817.33 &  1647.18 &  3560.70 \\
+		10000 &  1389.35 & 1537.67 &  3124.14 &  6820.23 \\
+		20000 &  6302.21 & 2977.08 &  6131.76 & 13097.59 \\
+		30000 & 14952.86 & 4705.75 &  9567.49 & 20117.69 \\
+		40000 & 28152.03 & 6296.01 & 12690.95 & 26731.11 \\
+		50000 & 47310.92 & 7899.65 & 15807.53 & 33251.70 \\
 \end{filecontents}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
 \begin{filecontents}{\jobname-large.data} 
@@ -234,8 +237,9 @@ Multiple techniques have been proposed and researched.
 One of them is the hierarchical agglomerative clustering.
 Its main problem is high complexity. 
 In order to reduce it, we propose application of granular computing.
-In our granular approach, an agglomerative clustering procedure is run not on crisp numbers, but on the granules represented with \efn s.	
-The granular hierarchical agglomerative clustering algorithm has reduces time complexity while producing the same clusters as its crisp counterpart.
+In our granular approach, an agglomerative clustering procedure is run not on crisp numbers, but on the granules represented with \efn s.
+\Efn s are a computationally effective formalism of fuzzy numbers.	
+The granular hierarchical agglomerative clustering algorithm has reduced time complexity while producing the clusters that are statistically indistinguishable from cluster elaborated by its crisp counterpart.
 The paper is accompanied with numerical examples.
 
 \end{abstract}
@@ -260,22 +264,22 @@ One of them is the hierarchical clustering.
 In the ascending hierarchical clustering, each data item is initially assigned to a separate cluster. 
 Then, the closest clusters are merged into one cluster.
 This technique is not complicated, however it has a high time complexity, which is in general $O(n^3)$, where $n$ is the number of data items.
-This may be a bottleneck in enormous data sets. 
+This may be a bottleneck in large data sets. 
 
 This problem can be addressed with granular computing. 
-Granular computing (GrC) is a paradigm of data analysis with inFORmative granules. 
+Granular computing (GrC) is a paradigm of data analysis with informative granules. 
 The data are gathered in granules and the granules are an input of further algorithms. 
 The representation of granules heavily depends on the application. 
 Commonly sets, fuzzy sets, rough sets, intervals and many other are used for granules. 
 
-UnFORtunately, the application of fuzzy sets as a representation of granules is not straightforward  for mathematical operations. 
+Unfortunately, the application of fuzzy sets as a representation of granules is not straightforward  for mathematical operations. 
 Commonly, Zadeh's extension principle is used to elaborate the results, which causes three main problems \cite{id:Siminski2026Arithmetic}. 
-First, for some fuzzy sets (eg. Gaussian fuzzy sets), iterative numerical procedures are needed because the operations cannot be presented with closed-FORm FORmulae. 
+First, for some fuzzy sets (eg. Gaussian fuzzy sets), iterative numerical procedures are needed because the operations cannot be presented with closed-form formulae. 
 Second, for certain fuzzy sets and operations (eg. multiplication with triangular fuzzy sets), the fuzzy set resulting from an operation does not preserve the properties of the operands, meaning that the set of fuzzy numbers with operations is not complete. 
 Finally, multiple arithmetical operations cause a spread of fuzziness; the more operations are run, the more fuzzy the result becomes, eventually moving even beyond reasonable interpretability.
 
-In this paper, we would like to address these two problems.
-We would like to use granular approach to accelerate hierarchical clustering algorithms with extensional fuzzy numbers.
+In this paper, we would like to address these three problems.
+We would like to use granular approach to accelerate hierarchical clustering algorithms with extensional fuzzy numbers that are a computationally effective formalism of fuzzy numbers.
 
 In the paper, we use the following mathematical notation.
 Numbers and scalars are denoted with italics ($\Przyklad$).
@@ -294,7 +298,8 @@ It aims at elaboration of a partition of data item in such a way that items in o
 
 Multiple paradigms are used for clustering algorithms \cite{id:clustering-alg-survey}, including hierarchical, criterion function, density, and graph-based approaches.
 The hierarchical approach is based on either merging small clusters into larger ones in an ascending approach or splitting larger clusters into smaller ones in a descending approach \cite{id:clustering-alg-survey}, as seen in methods like single-linkage \cite{id:Florek1951Sur,id:Sneath1957Application}, SLINK \cite{id:Sibson1973SLINK}, complete-linkage \cite{id:Sorensen1948Method}, and gravitational clustering \cite{id:Wright1977Gravitational}. 
-Alternatively, the criterion function approach relies on the minimization of a certain criterion and is represented by the extensive FCM family, which includes FCOM \cite{id:Leski2016FuzzyC}, FuBi \cite{id:Siminski2022FuBiNFS}, Rough FCM \cite{id:Siminski2014Rough,id:Siminski2013Clustering}, and Subspace FCM \cite{id:Siminski2014Neuro}. 
+Alternatively, the criterion function approach relies on the minimization of a certain criterion and is represented by the FCM family, which includes FCOM \cite{id:Leski2016FuzzyC}, FuBi \cite{id:Siminski2022FuBiNFS}, Rough FCM \cite{id:Siminski2014Rough,id:Siminski2013Clustering} and Subspace FCM \cite{id:Siminski2014Neuro},
+and FOCOM-FDOCM \cite{id:Leski2027Fuzzy}. 
 Another common paradigm is the density approach, which locates clusters in the most dense regions of the input domain, with examples such as DBSCAN \cite{id:dbscan-algorithm,id:Suchy2023GrDBSCAN} and OPTICS \cite{id:optics-algorithm}. 
 Finally, the graph approach treats data items as graph vertices and similarities as graph edges, utilizing techniques based on spectral clustering \cite{id:Nie2024Novel}, deep methods \cite{id:Ren2024Dynamic}, kernels \cite{id:Liu2024Local}, density \cite{id:Tang2025Density}, modularity \cite{id:Bhowmick2024DGcluster}, and probability \cite{id:Wang2025Bidirectional}.
 
@@ -321,11 +326,11 @@ In the single-linkage approach \cite{id:Florek1951Sur,id:Sneath1957Application},
 \begin{align}
    \Distance \left(\zA, \zB\right) = \min_{\wA \in \zA, \wB \in \zB}\Distance\left(\wA, \wB\right).
 \end{align}
-FOR complete-linkage \cite{id:Sorensen1948Method,id:McQuitty1957Elementary,id:Defays1977Efficient}, the distance between two clusters is defined as the maximum distance between any pair of points in the two clusters:
+For complete-linkage \cite{id:Sorensen1948Method,id:McQuitty1957Elementary,id:Defays1977Efficient}, the distance between two clusters is defined as the maximum distance between any pair of points in the two clusters:
 \begin{align}
    \Distance \left(\zA, \zB\right) = \max_{\wA \in \zA, \wB \in \zB}\Distance\left(\wA, \wB\right).
 \end{align}
-In the complete-linkage approach when the distance between all data items do not exist, the dendrogram is not a connected graph and has several not connected components.
+In the complete-linkage approach when the distance between all data items does not exist, the dendrogram is not a connected graph and has several not connected components.
 %
 Some more strategies are also used for defining the distance between clusters, such as WPGMA (Weighted Pair Group Method with Arithmetic Mean) \cite{id:Sokal1958Statistical}, UPGMA (Unweighted Pair Group Method with Arithmetic Mean) \cite{id:Sokal1958Statistical}, or the Ward's method \cite{id:Ward1963Hierarchical}.
 
@@ -337,25 +342,25 @@ Some more strategies are also used for defining the distance between clusters, s
 \end{figure}
 
 This approach has a high time complexity.
-It is necessary to compute the distance between all pairs of clusters in each iteration, which results overall time complexity of $O(n^3)$. 
-There are known implementations of single-linkage SLINK \cite{id:Sibson1973SLINK} and complete-linkage CLINK \cite{id:Defays1977Efficient} algorithms with time complexity of $O(n^2)$.
+It is necessary to compute the distance between all pairs of clusters in each iteration, which results overall time complexity of $O(\nX^3)$, where $\nX$ is the number of data item to be clustered. 
+There are known implementations of single-linkage SLINK \cite{id:Sibson1973SLINK} and complete-linkage CLINK \cite{id:Defays1977Efficient} algorithms with time complexity of $O(\nX^2)$.
 However, there are some limitations of these algorithms, eg. SLINK cannot handle a case when more pairs of clusters have the same minimal distance.
-In contrast, the FCM algorithm has a time complexity of $O(n)$, which is significantly lower.
+In contrast, the FCM algorithm has a time complexity of $O(\nX)$, which is significantly lower.
 
 \subsection{Granular computing}
-Lofti Zadeh introduced a new paradigm of computation based on inFORmative granules \cite{id:Zadeh1979Fuzzy}.
+Lotfi Zadeh introduced a new paradigm of computation based on informative granules \cite{id:Zadeh1979Fuzzy}.
 This is an abstraction that fills the gap between numbers and human concepts. 
 Humans commonly do not operate on numbers in every day life. 
 %We simply operate on concepts that can be described with numbers. 
-Zadeh named these concepts inFORmative granules. 
+Zadeh named these concepts informative granules. 
 %
 The main idea of granular computing (GrC) is to provide ideas, methods, algorithms, and techniques to make computer work in a way that is similar to human cognition \cite{id:Zadeh1997Toward}.
 The next step dreamt by Zadeh were computers calculating with words \cite{id:Zadeh2002Computing,id:Piegat2015Computing}.
 
-An inFORmative granule is a collection of similar items with a clear significance. 
+An informative granule is a collection of similar items with a clear significance. 
 This definition is very general. 
 It does not define the similarity of the items nor the significance. 
-These notions are specified in an application they are used FOR. 
+These notions are specified in an application they are used for. 
 Thus the representation of granules is very diverse \cite{id:Siminski2026Arithmetic}, eg.
 intervals, 
 sets, 
@@ -369,11 +374,11 @@ soft sets \cite{id:Xia2022New},
 if-then rules \cite{id:Siminski2021GrNFS},
 \efn s \cite{id:Siminski2026Arithmetic}.  
 
-The next level of abstraction over inFORmative granules is the triarchic theory of GrC based on three perspectives mutually intertwined:
+The next level of abstraction over informative granules is the triarchic theory of GrC based on three perspectives mutually intertwined:
 philosophical, methodological, and computational  \cite{id:Yao2016triarchic}.
 This is a base of the three-way decision approach \cite{id:Yao2009Three,id:Yao2011Superiority,id:Siminski20233WDNFS,id:Ptas2026Art,id:Siminski2026Towards}.
 
-In our approach, we represents inFORmative granules with \efn s.
+In our approach, we represent informative granules with \efn s.
  
 
 \subsubsection{\Efn s}
@@ -382,22 +387,22 @@ In our approach, we represents inFORmative granules with \efn s.
 An \efn\ is a number constructed with a extension of crisp numbers with a fuzzy $\tnorm$-similarity
 relation deﬁned for a left continuous t-norm $\tnorm$
 \cite{id:Holcapek2012Arithmethics-I,id:Holcapek2012Arithmethics-II,id:Holcapek2014MI-Algebras,id:Siminski2026Arithmetic}.
-This is an alternative to the Zadeh's extension principle \cite{id:Zadeh1965FuzzySets} way for constructing fuzzy numbers. 
+This is an alternative to Zadeh's extension principle \cite{id:Zadeh1965FuzzySets} for constructing fuzzy numbers.
 It has some advantages such as \cite{id:Siminski2026Arithmetic}: 
 \begin{itemize}
    \item \Efn s are complete with respect to the arithmetic operations: the result of an operation on \efn s is a \efn.
    \item The infinite support of a fuzzy number is allowed.
-   \item There is no spread of fuzziness: interative operations on \efn s do not increase the vagueness of the result. 
-   \item The computational overload of extensional fuzzy numbers is very low: no discretisation, no integration, no iterations are needed.
+   \item There is no spread of fuzziness: interactive operations on \efn s do not increase the vagueness of the result. 
+   \item The computational overload of extensional fuzzy numbers is very low: no discretisation, no integration, no iterative procedures are needed.
    \item Infinite number of types of \efn s can be easily constructed with various fuzzy $\tnorm$-similarity relations.
 \end{itemize}
 
-\Efn s can be constructed with any fuzzy $\tnorm$-similarity relation that is defined as a left continuous $t$-norm that is reflexive, symmetric and satisfies the triangle property \cite{id:Siminski2026Arithmetic}.
-$\tnorm$-similarity relations that correspond with common fuzzy sets are \cite{id:Siminski2026Arithmetic}:
+\Efn s can be constructed with any fuzzy $\tnorm$-similarity relation $\Relacja$ that is defined by a left continuous $t$-norm that is reflexive, symmetric and satisfies the triangle property.
+$\tnorm$-similarity relations that correspond with common fuzzy sets are:
 \begin{itemize}
    \item for symmetric triangular fuzzy sets (Fig. \ref{fig:S:t})
 	   \begin{align}
-		\ksR{S_t}{x}{y} = \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\}, 
+		\ksR{\relS_t}{x}{y} = \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\}, 
       \label{eq:S:t}
 	\end{align}
 	where $p > 0$;
@@ -423,7 +428,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are \cite{i
    %---------------------------
    \item for symmetric trapezoidal fuzzy sets (Fig. \ref{fig:S:r})
 	\begin{align}
-		\ksR{S_r}{x}{y} = \min\left\{1, \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\} \cdot \frac{1}{1 - k}\right\}, 
+		\ksR{\relS_r}{x}{y} = \min\left\{1, \max \left\{ 1 - \frac{|x - y|}{p}, 0 \right\} \cdot \frac{1}{1 - k}\right\}, 
       \label{eq:S:r}
 	\end{align}
 	where $p > 0$ and $0 \leqslant k < 1$;
@@ -451,7 +456,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are \cite{i
    %---------------------------
    \item for exponential fuzzy sets (Fig. \ref{fig:S:e})
 	\begin{align}
-		\ksR{S_e}{x}{y} = \exp \left( -\frac{|x - y|}{p} \right),
+		\ksR{\relS_e}{x}{y} = \exp \left( -\frac{|x - y|}{p} \right),
 		\label{eq:S:e}
 	\end{align}
 	where $p > 0$;
@@ -478,7 +483,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are \cite{i
    %---------------------------
    \item for Gaussian fuzzy sets (Fig. \ref{fig:S:g})
 	\begin{align}
-		\ksR{S_g}{x}{y} = \exp \left( -\frac{(x - y)^2}{2p^2}\right),
+		\ksR{\relS_g}{x}{y} = \exp \left( -\frac{(x - y)^2}{2p^2}\right),
 		\label{eq:S3}
 	\end{align}
 	where $p > 0$.
@@ -508,7 +513,7 @@ $\tnorm$-similarity relations that correspond with common fuzzy sets are \cite{i
 
 Having defined the $\tnorm$-similarity relation the \efn\ $x_S$ is defined as 
 \begin{align}
-	\forall_{y\in\zR} \qquad x_S(y) = \ksR{S}{x}{y}.
+	\forall_{y\in\zR} \qquad x_\relS(y) = \ksR{\relS}{x}{y}.
 \end{align}
 Thus $x$ defines the core of the \efn\ and the parameter $p$ is responsible for its fuzziness. So $x_{S(p)}$ fully defines a \efn.
 
@@ -516,21 +521,21 @@ A one-argument arithmetical operation $\op$ on \efn s based on a $\tnorm$-simila
 \begin{align}
 	\op(x_{S}) = \op(x)_{S},
 \end{align}
-FOR example 
+for example 
 \begin{align}
-	-\left(x_{S}\right) & = \left(-x\right)_{S} \\
-	\left(x_{S}\right)^{-1} & = \left(1/x\right)_{S}, \qquad \text{FOR } x_S \neq 0_S
+	-\left(x_{\relS}\right) & = \left(-x\right)_{\relS} \\
+	\left(x_{\relS}\right)^{-1} & = \left(1/x\right)_{\relS}, \qquad \text{for } x_\relS \neq 0_S
 \end{align}
-A two-argument arithmetical operation $\op$ on \efn s is defined as \cite{id:Siminski2026Arithmetic}:
+A two-argument arithmetical operation $\op$ on \efn s is defined as:
 \begin{align}
-	x_{S(p_x)} \op y_{S(p_y)} = (x \op y)_{\max\{p_x,p_y\}},
+	x_{\relS(p_x)} \op y_{\relS(p_y)} = (x \op y)_{\relS(\max(p_x,p_y))},
 \end{align}
-FOR example
+for example
 \begin{align}
-	x_{S(p_x)} + y_{S(p_y)} & = (x+y)_{S(\max(p_x, p_y))} \\
-	x_{S(p_x)} \cdot y_{S(p_y)} & = (x\cdot y)_{S(\max(p_x, p_y))} 
+	x_{\relS(p_x)} + y_{\relS(p_y)} & = (x+y)_{\relS(\max(p_x, p_y))} \\
+	x_{\relS(p_x)} \cdot y_{\relS(p_y)} & = (x\cdot y)_{\relS(\max(p_x, p_y))} 
 \end{align}
-The above FORmulae make the arithmetic with \efn s very efficient computationally.
+The above formulae make the arithmetic with \efn s very efficient computationally.
 
 %FOR a fuzzy $\tnorm$-similarity $S_t$
 %
@@ -566,9 +571,9 @@ The above FORmulae make the arithmetic with \efn s very efficient computationall
 	%x_{S(p_x)} \; \mathbf{op} \; y_{S(p_y)} = (x \; \mathbf{op} \; y)_{\max\{p_x,p_y\}}.
 %\end{align}
 
-FOR \efn s, the equality operator returns a fuzzy value from the interval $[0,1]$ that is defined as a $\tnorm$-similarity relation $S$:
+For \efn s, the equality operator returns a fuzzy value from the interval $[0,1]$ that is defined as a $\tnorm$-similarity relation $S$:
 \begin{align}
-	\left(x_{\relS(p_x)} \eqS y_{\relS(p_y)}\right) = \relS_{\left(\max\{p_x, p_y\}\right)}(x,y).
+	\left(x_{\relS(p_x)} \eqS y_{\relS(p_y)}\right) = \relS_{\left(\max(p_x, p_y)\right)}(x,y).
 	\label{eq:eqS}
 \end{align}
 %
@@ -585,13 +590,13 @@ The fuzzy operator $\leqslantS$ is defined as:
 \begin{align}
 	\left(x_{\relS(p_{x})} \leqslantS y_{\relS(p_{y})}\right) = 
 	\begin{cases}
-		1 & x \leqslant y \\
+		1 & : x \leqslant y \\
 		\left(x_{\relS(p_{x})} \eqS y_{\relS(p_{y})}\right) & : \  x > y 		
 	\end{cases}.
 	\label{eq:leqslantS}
 \end{align}
-The symmetric operators are defined analogously \cite{id:Siminski2026Arithmetic}.
-
+The symmetric operators are defined analogously.
+An interesting issue of \efn s are multiple zeroes in contrast to the extension principle which always constructs only one zero.
  
 
 %\section{Fuzzy agglomerative clustering algorithm}
@@ -887,46 +892,79 @@ In our approach, the granules are represented as extensional fuzzy numbers.
 % 	\end{algorithmic}
 % \end{algorithm}
  
- \begin{algorithm}[!t]
+ \ksremark{Co oznacza parameter $\wPunkt$ w linii \ref{alg:p} w alg. \ref{alg:MojAlg}?} \zlremark{Czy tak jest w porzadku?}
+%  \begin{algorithm}[!t]
+%  	\caption{\MojAlg{} -- granular agglomerative hierarchical clustering}
+%  	\label{alg:MojAlg}
+%  	\begin{algorithmic}[1]
+%  		\REQUIRE $\zX$: input data
+%  		\REQUIRE $\nGranula$: number of granules 
+%  		\REQUIRE $\nKlaster$: expected number of clusters 
+%  		\REQUIRE $\Relacja$: type of the $\tnorm$-relation
+%  		\REQUIRE $\xi$: threshold for the fuzzy minimum operation
+%  		\STATE $\mCentre, \mMembership \gets $ \CALL{FCM}{$\zX, \nGranula$} \COMMENT{$O(\nX\nGranula)$}\label{alg:MojAlg:fcm}
+%  		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, \Relacja$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
+%  		\FOR{each granule $\Granula_1$ in $\zGranula$}\label{alg:MojAlg:loop:begin} 
+%  		\FOR{each granule $\Granula_2 \neq \Granula_1$ in $\zGranula$}
+%  		\STATE $\mDistance[\Granula_1, \Granula_2] \gets \mDistance[\Granula_2, \Granula_1] \gets \Distance\left(\Granula_1, \Granula_2\right)$ \COMMENT{Eq. \eqref{id:alg:distance:euclidean}}
+%  		\ENDFOR
+%  		\ENDFOR\label{alg:MojAlg:loop:end} 
+%  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
+%  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
+%  		\STATE $i,j \gets $ \CALL{\FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$}\label{alg:p} \COMMENT{$O(\nGranula^2)$, Alg. \ref{id:alg:fuzzy-argmin}}\label{alg:MojAlg:closest}
+%  		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$ \ldots}
+%  		\STATE $\wC \gets [\,]$ \COMMENT{\ldots\ and a new column $\wC$ for the distance matrix $\mDistance$} 
+%  		\FOR{each granule $\Granula$ in $\zGranula$}
+%  		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
+%  		\ENDFOR
+%  		\STATE remove the $i$-th and $j$-th rows and columns from the matrix $\mDistance$ 
+%  		\STATE add the new row $\wR$ and column $\wC$ to the distance matrix $\mDistance$
+%  		\STATE $n \gets n - 1$ \COMMENT{update the number of clusters}\label{alg:MojAlg:n}
+%  		\ENDWHILE\label{alg:MojAlg:WHILE:end}
+%  	\end{algorithmic}
+%  \end{algorithm}
+
+\begin{algorithm}[!t]
  	\caption{\MojAlg{} -- granular agglomerative hierarchical clustering}
  	\label{alg:MojAlg}
  	\begin{algorithmic}[1]
  		\REQUIRE $\zX$: input data
  		\REQUIRE $\nGranula$: number of granules 
  		\REQUIRE $\nKlaster$: expected number of clusters 
- 		\REQUIRE $r$: type of the $\tnorm$-relation
+ 		\REQUIRE $\Relacja$: type of the $\tnorm$-relation
  		\REQUIRE $\xi$: threshold for the fuzzy minimum operation
  		\STATE $\mCentre, \mMembership \gets $ \CALL{FCM}{$\zX, \nGranula$} \COMMENT{$O(\nX\nGranula)$}\label{alg:MojAlg:fcm}
- 		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, r$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
+ 		\STATE $\zGranula \gets $ \CALL{\CtoG}{$\mCentre, \mMembership, \Relacja$} \COMMENT{$O(\nX\nGranula)$} \label{alg:MojAlg:TransFORmToGranules}
  		\FOR{each granule $\Granula_1$ in $\zGranula$}\label{alg:MojAlg:loop:begin} 
  		\FOR{each granule $\Granula_2 \neq \Granula_1$ in $\zGranula$}
- 		\STATE $\mDistance[\Granula_1, \Granula_2] \gets $ \CALL{FuzzyDistance}{$\Granula_1, \Granula_2$} 
+ 		\STATE $\mDistance[\Granula_1, \Granula_2] \gets \mDistance[\Granula_2, \Granula_1] \gets \Distance\left(\Granula_1, \Granula_2\right)$ \COMMENT{Eq. \eqref{id:alg:distance:euclidean}}
  		\ENDFOR
  		\ENDFOR\label{alg:MojAlg:loop:end} 
  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
+		\STATE $\wPunkt \gets [1, 2, ..., n - 1, n]$ \COMMENT{indices that will be looped through when finding closest granules}
+		\STATE $\wLabel \gets [1, 2, ..., n - 1, n]$ \COMMENT{labels: granule $\Granula_k$ is labelled $\Label_k$}
  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
- 		\STATE $i,j \gets $ \CALL{FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, r, \xi$} \COMMENT{$O(\nGranula^2)$}\label{alg:MojAlg:closest}
- 		\STATE $\wR \gets [\,]$ \COMMENT{for the merged cluster, create a new row $\wR$}
- 		\STATE $\wC \gets [\,]$ \COMMENT{and a new column $\wC$ for the distance matrix $\mDistance$} 
- 		\FOR{each granule $\Granula$ in $\zGranula$}
- 		\STATE $\wR[\Granula] = \wC[\Granula] = $ \CALL{\FuzzyAggregation}{$\mDistance[i, \Granula], \mDistance[j, \Granula], r, \xi$} \label{alg:MojAlg:aggregation}
+ 		\STATE $i,j \gets $ \CALL{\FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$}\label{alg:p} \COMMENT{$O(\nGranula^2)$, Alg. \ref{id:alg:fuzzy-argmin}}\label{alg:MojAlg:closest}
+ 		\STATE $\wPunkt \gets \wPunkt \setminus j$ 
+ 		\FOR{each index $\Punkt$ in $\wPunkt$}
+ 		\STATE $\mDistance[i, p] = \mDistance[p, i] = $ \CALL{\MinimumRozmyte}{$\mDistance[i, \Punkt], \mDistance[j, \Punkt], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
  		\ENDFOR
- 		\STATE remove the $i$-th and $j$-th rows and columns from the matrix $\mDistance$ 
- 		\STATE add the new row $\wR$ and column $\wC$ to the distance matrix $\mDistance$
+ 		\STATE change each label of value $j$ in vector $\wLabel$ to value $i$
  		\STATE $n \gets n - 1$ \COMMENT{update the number of clusters}\label{alg:MojAlg:n}
  		\ENDWHILE\label{alg:MojAlg:WHILE:end}
+		\STATE map labels in vector $\wLabel$ to sequential numbers
  	\end{algorithmic}
  \end{algorithm}
  
 
 In the first step (line \ref{alg:MojAlg:fcm} in Alg. \ref{alg:MojAlg}), the original data $\zX$ is clustered with the fuzzy $c$-means algorithm FCM into $\nGranula$ clusters. 
 FCM returns the matrix of centres $\mCentre$ of   clusters and the matrix $\mMembership$ of memberships of data points to clusters.
-The obtained results are then transFORmed into a set of granules $\zGranula$ with the \CtoG\ procedure (line \ref{alg:MojAlg:TransFORmToGranules} in Alg. \ref{alg:MojAlg}).
+The obtained results are then transformed into a set of granules $\zGranula$ with the \CtoG\ procedure (line \ref{alg:MojAlg:TransFORmToGranules} in Alg. \ref{alg:MojAlg}).
 %
-Each attribute $\Atrybut$ in a granule $\Granula$ is represented with an \efn\ define by two parameters:
-the centre  $\Centre_{\Klaster\Atrybut}$ of the $\Atrybut$-th attribute in the $\Klaster$-th granule
+Each attribute $\Atrybut$ in a granule $\Granula$ is represented with an \efn\ defined by two parameters:
+the centre  $\Centre_{\Klaster\Atrybut}$ (taken directly from $\mCentre$) of the $\Atrybut$-th attribute in the $\Klaster$-th granule
 and 
-the fuzziness $p_{\Klaster\Atrybut}$ which is calculated based on the memberships $\mMembership$ of data points to clusters with the following FORmula:
+the fuzziness $p_{\Klaster\Atrybut}$ which is calculated based on the memberships $\mMembership$ of data points to clusters with the following formula:
  \begin{align}
  	p_{\Klaster \Atrybut} = \sqrt{\frac{\sum_{i = 1}^{\nX} \ClusterMembership_{\klaster i}^{m} (\X_{i\Atrybut} - \Centre_{\Klaster\Atrybut})^{2}}{\sum_{i = 1}^{\nX} \ClusterMembership_{\klaster i}^{m}}},
 \end{align} 
@@ -937,9 +975,27 @@ $\Centre_{\Klaster\Atrybut}$ is the value of the $\Atrybut$-th attribute in the 
 and finally $m=2$ is the parameter.
 
 
+
+
 Two nested loops  (lines \ref{alg:MojAlg:loop:begin}--\ref{alg:MojAlg:loop:end}) are responsible for elaboration of fuzzy distance between granules. 
 The distances are stored in the distance matrix $\mDistance$. 
 The values in the matrix are \efn s.
+Fuzzy distances between granules are Euclidean and elaborated with the formula:
+\begin{align}
+	\label{id:alg:distance:euclidean}
+	\Distance (\Granula_1, \Granula_2) = \sqrt{\sum_{\Atrybut=1}^{\nAtrybut} 
+		\left( 
+		{\Granula_{1\Atrybut}}_{\relS \left( \Granula_{1\Atrybut} \right)}
+		-
+		{\Granula_{2\Atrybut}}_{\relS \left( \Granula_{2\Atrybut} \right)}
+		\right)^2 }
+		,	
+\end{align}
+where 
+$ {\Granula_{1\Atrybut}}_{\relS \left( \Granula_{1\Atrybut} \right)} $
+is the \efn\ representing the $\Atrybut$-th attribute.
+
+
 
 The crucial part of the algorithm is the  loop (lines \ref{alg:MojAlg:WHILE:begin}--\ref{alg:MojAlg:WHILE:end}) that implements the agglomerative hierarchical clustering of granules.
 In each iteration of the loop, the two closest granules are searched for in the distance matrix $\mDistance$ (line \ref{alg:MojAlg:closest}).
@@ -951,16 +1007,19 @@ Comparison operators
  for the \efn s do not return true or false values, but values from $[0,1]$ interval. 
 To get the boolean value, the fuzzy interval value is thresholded with the $\xi$ parameter.
 %Higher values of $\xi$ diminish the importance and influence of fuzziness on the results of comparison.
+ 
 
 Having found the closest granules, the algorithm merges them into one and updates the distance matrix $\mDistance$ according to the selected type of aggregation method in the \FuzzyAggregation{} procedure (line \ref{alg:MojAlg:aggregation}).
-In the granular single-linkage method, the fuzzy minimum operation is used, while in the granular complete-linkage method, the fuzzy maximum operation is used.
+In the granular single-linkage method, the fuzzy minimum operation (\MinimumRozmyte, Alg. \ref{id:alg:fuzzy-min}) is used, while in the granular complete-linkage method, the fuzzy maximum operation (\MaximumRozmyte, Alg. \ref{id:alg:fuzzy-max}) is used.
 Thus, each iteration reduces the number of granules by one (line \ref{alg:MojAlg:n}), until the expected number of clusters $\nKlaster$ is reached.
 
-The granulation of the input data $\zX$ with the FCM algorithm and tranformation of clusters into granules has a time complexity of $O(\nX\nGranula)$, where $\nX$ is the number of data points and $\nGranula$ number of granules.
-The most time-consuming part of the algorithm is the while loop, which has to be executed $\nGranula - \nKlaster$ times. 
+The granulation of the input data $\zX$ with the FCM algorithm and transformation of clusters into granules has a time complexity of $O(\nX\nGranula\nAtrybut\nIteracja)$, where $\nX$ is the number of data points and $\nGranula$ number of granules, $\nAtrybut$ stands for the number of attributes (constant for each dataset), and $\nIteracja$ is the number of iterations of the granulation procedure (constant).
+The most time-consuming part of the agglomerative clustering algorithm is the while loop, which has to be executed $\nGranula - \nKlaster$ times. 
 In each iteration, the algorithm has to find the two closest granules in the distance matrix $\mDistance$, which has a size of $\nGranula \times \nGranula$.
 This makes the time complexity of the while loop $O(\nGranula^3)$. 
 Finally, the overall time complexity of the \MojAlg{} algorithm is $O(\nX\nGranula + \nGranula^3)$, which is significantly lower than the time complexity of the general agglomerative hierarchical clustering algorithm $O(\nX^3)$, because $\nGranula \ll \nX$.
+
+
 
 
 The algorithm is deterministic if the granulation procedure is also deterministic.
@@ -970,21 +1029,80 @@ We use the FCM algorithm for granulation of input data. This step introduces ran
  
  %Liczby rozmyte stanowia rozszerzenie liczb ostrych, wiec każda arytmetyczne i logiczna operacja rozmyta zwraca poprawny wynik również wtedy, gdy ich parametrami sa liczby, dla których $p=0$. Implementacja operacji $=_\nPodobienstwo$ w przypadku, gdy obydwie liczby sa ostre, wykonuje zwykła, ostra operacje logiczna $=$, w przeciwnym razie wystapiłoby dzielenie przez 0. Operacja zwraca 1, jeżeli liczby sa równe, 0, jeżeli nie sa zamiast wartości logicznych odpowiednio prawda lub fałsz.
  
+ 
+ 
+ \begin{algorithm}[t]
+ 	\caption{\FindIndicesOfTheClosestGranules}
+ 	\label{id:alg:fuzzy-argmin}
+ 	\begin{algorithmic}[1]
+ 		\REQUIRE $\mDistance$: matrix of \efn s
+ 		\REQUIRE $\wPunkt$: vector of $\mDistance$'s indices to loop through, other indices are skipped \ksremark{Tego nie rozumiem.} \zlremark{Czy tak jest w porzadku?}, 
+ 		\REQUIRE $\Relacja$: type of relation
+ 		\REQUIRE $\xi$: threshold 
+ 		\STATE minimum $\gets \infty_{S(0)}$  \COMMENT{\efn}
+ 		\STATE $(w, k) \gets (0, 0)$  \COMMENT{row and column indices of the minimal value in $\mDistance$}
+ 		\FOR{$i = 1$ to $|\wPunkt| - 1$}
+ 		\FOR{$j = i + 1$ to $|\wPunkt|$}
+ 		\STATE $p_w \gets \wPunkt[i]$
+ 		\STATE $p_k \gets \wPunkt[j]$
+ 		\IF{($\mDistance[p_w][p_k] \lS $ result) $> \xi$}
+ 		\STATE minimum $\gets \mX[p_w][p_k]$
+ 		\STATE $(w, k) \gets (p_w, p_k)$
+ 		\ENDIF
+ 		\ENDFOR
+ 		\ENDFOR
+ 		\RETURN $(w, k)$   
+ 	\end{algorithmic}
+ \end{algorithm}
+ 
+ \begin{algorithm}[t]
+ 	\caption{\MinimumRozmyte}
+ 	\label{id:alg:fuzzy-min}
+ 	\begin{algorithmic}[1]
+ 		\REQUIRE $a, b$: \efn s to compare
+ 		\REQUIRE $\Relacja$: type of relation for $\relS$
+ 		\REQUIRE $\xi$: threshold 
+ 		\IF{$(a \lS b) > \xi$}
+ 		\RETURN $a$
+ 		\ELSE
+ 		\RETURN $b$
+ 		\ENDIF 
+ 	\end{algorithmic}
+ \end{algorithm}
+ 
+  \begin{algorithm}[t]
+ 	\caption{\MaximumRozmyte}
+ 	\label{id:alg:fuzzy-max}
+ 	\begin{algorithmic}[1]
+ 		\REQUIRE $a, b$: \efn s to compare
+ 		\REQUIRE $\Relacja$: type of relation for $\relS$
+ 		\REQUIRE $\xi$: threshold
+ 		\IF{$(a \gS b) > \xi$}
+ 		\RETURN $a$
+ 		\ELSE
+ 		\RETURN $b$
+ 		\ENDIF 
+ 	\end{algorithmic}
+ \end{algorithm}
+ 
+  
+ 
 \section{Experiments}
 
 The experiments aim at evaluating the performance of the proposed granular agglomerative hierarchical clustering algorithm \MojAlg{} in comparison to the general agglomerative hierarchical clustering algorithm in the perspective of the time complexity and the quality of clustering results. 
-The Python implementation of the \MojAlg\ algorithm is available at the repository \repo\ \ksremark{Musimy zrobić nowe repozytorium z nazwa tożsama z nazwa algorytmu}.
+The Python implementation of the \MojAlg\ algorithm is available at the repository \repo{}.
 
 \subsection{Datasets}
 
-Two groups of datasets are used in the experiments. The first group are synthetic labelled dataset in six shapes (\blobs, \circles, \corners, \crescents, \laguna and \spheres) and eight sizes (1000, 2000, 5000, 10000, 20000, 30000, 40000 and 50000 elements). The data is visualized in Fig.~\ref{fig:data-shapes}.
+Two groups of datasets are used in the experiments. The first group are synthetic labelled dataset in six shapes (\blobs, \circles, \corners, \crescents, \laguna and \spheres). % and eight sizes (1000, 2000, 5000, 10000, 20000, 30000, 40000 and 50000 elements). 
+The data is visualized in Fig.~\ref{fig:data-shapes}.
 These dataset present non hyperellipsoid clusters.
 They cannot be correctly identified with the FCM family algorithms, however, they are easily recognisable in plots. 
 
-The second type are the real-life unlabelled two dimensional large datasets: \brightkite 
+The second type are the real-life unlabelled two dimensional large datasets: \brightkite\   
 %\footnote{\url{https://snap.stanFORd.edu/data/loc-brightkite.html}} 
 (with \num{4491143} data items) 
-and \gowalla 
+and \gowalla\ 
 %\footnote{\url{https://snap.stanFORd.edu/data/loc-gowalla.html}} 
 (with \num{6442890} data items) \cite{id:Cho2011Friendship}. 
 The datasets represent geographical data (Fig.~\ref{fig:gowalla-brightkite-shapes}).
@@ -993,7 +1111,7 @@ In our experiments, we use the columns for the latitude and longitude.
  \begin{figure}
  	\centering
  	\includegraphics[width=0.5\textwidth]{\graf/data_shapes_labels_grayscale.pdf}
- 	\caption{Visualization of synthetic datasets of size 1000. Points of the same color belong to the same target cluster.}
+ 	\caption{Visualisation of synthetic datasets of size 1000. Points of the same colour belong to the same target cluster.}
  	\label{fig:data-shapes}
  \end{figure}
 
@@ -1010,16 +1128,10 @@ In our experiments, we use the columns for the latitude and longitude.
 The clustering time is measured for both the general agglomerative hierarchical clustering algorithm and the proposed granular agglomerative hierarchical clustering algorithm \MojAlg{}.
 The experiments were run for various number of input data points and various number of granules.
 
-All experiments confirm the linear time complexity of \MojAlg{} algorithm. 
-Fig. \ref{id:fig:comparing-times} and Table \ref{id:tab:comparing-times} 
-compare the execution time of the general agglomerative hierarchical clustering algorithm (\abbrAgglomerativeClustering) and the \MojAlg{} algorithm for different numbers of data points and granules.
-The results show that the \MojAlg{} algorithm is significantly faster. 
+The experiments confirm the linear time complexity of \MojAlg{} algorithm. 
 
-Figure \ref{id:fig:comparing-times-sklearn} 
-and Table \ref{id:tab:comparing-times-sklearn}
-compare \MojAlg{} with the optimised implementation \AgglomerativeClustering{} in the 
-\texttt{scikit-learn} library. 
-FOR datasets with more than \num{40000} data items, \MojAlg{} algorithm (even with 200 granules) is faster than \AgglomerativeClustering{}. 
+
+Tables~\ref{id:tab:comparing-times} and~\ref{id:tab:comparing-times-sklearn} compare the average execution times of the proposed \MojAlg{} against the baseline \abbrAgglomerativeClustering{} implementation and the optimized \(\texttt{scikit-learn}\) library, respectively. To verify the statistical significance of the observed differences, a two-tailed Welch's \(t\)-test (\(\alpha = 0.05\)) was conducted between the baseline and each granule configuration. As shown in Table~\ref{id:tab:comparing-times}, \MojAlg{} achieves a statistically significant reduction in runtime across almost all tested dataset sizes, with the sole exception of the smallest configuration (500 samples and 200 granules), where the granulation overhead outweighs the clustering speedup. Furthermore, when compared against the highly optimized \(\texttt{scikit-learn}\) implementation (Table~\ref{id:tab:comparing-times-sklearn}), the proposed method exhibits higher execution times for smaller datasets (up to \(10{,}000\) samples) due to the initial overhead of granule formation. However, as the dataset size scales beyond \(20{,}000\) samples, \MojAlg{} demonstrates substantially better scalability, yielding statistically significant speedups across all granule counts for datasets of \(40{,}000\) and \(50{,}000\) samples. 
 
 An interesting issue needs a short comment. 
 The memory complexity of FCM must be taken into account: the algorithm allocates a membership array of float\-ing-point numbers with size $\nGranula \times \nX$. 
@@ -1027,32 +1139,69 @@ Figure \ref{id:fig:comparing-times-large}
 and Tab. \ref{id:tab:comparing-times-large}
 show that for a combination of large numbers of data points and granules, the execution time may increase significantly (200 granules, above 3 million data points case) or FCM might fail to allocate the array due to lack of memory (100 and 200 granules, 6 million data points case).
 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%\begin{table*}
+% 	\centering
+%   \caption{Comparison of the average execution times (in [ms]) of the \abbrAgglomerativeClustering{} and the \MojAlg{} for different data sizes and granule numbers.}
+% 	\label{id:tab:comparing-times}
+% 	\begin{tabular}{rrrrr}
+% 		\toprule
+%                &  & \multicolumn{3}{c}{\MojAlg, number of granules} \\
+%      \cmidrule(lr){3-5}
+% 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+% 		\midrule
+% 		500  &   251.59 $\pm$ 22.33 &  72.32 $\pm$ 8.22 &  169.55 $\pm$ 11.37 &  518.02 $\pm$ 17.64 \\
+%		1000 &  1080.16 $\pm$ 12.08 & 132.31 $\pm$ 9.05 & 287.60 $\pm$ 9.43 & 947.79 $\pm$ 14.41 \\
+%		1500 &  2691.36 $\pm$ 22.95 & 189.20 $\pm$ 9.22 & 538.50 $\pm$ 2.56 & 1264.34 $\pm$ 19.71 \\
+%		2000 &  6797.01 $\pm$ 76.50 & 277.09 $\pm$ 8.68 & 705.27 $\pm$ 16.00 & 1587.74 $\pm$ 3.94 \\
+%		2500 & 14227.63 $\pm$ 64.69 & 330.39 $\pm$ 1.07 & 871.76 $\pm$ 12.58 & 1932.56 $\pm$ 16.70 \\
+%		3000 & 23583.55 $\pm$ 31.13 & 504.89 $\pm$ 1.68 & 1018.32 $\pm$ 6.87 & 2284.54 $\pm$ 10.38 \\
+%		3500 & 36709.59 $\pm$ 1032.23 & 587.60 $\pm$ 3.55 & 1185.16 $\pm$ 14.25 & 2640.83 $\pm$ 7.31 \\
+%		4000 & 54158.02 $\pm$ 382.47 & 641.14 $\pm$ 4.71 & 1294.93 $\pm$ 6.73 & 2839.24 $\pm$ 23.48 \\
+%		4500 & 70729.30 $\pm$ 258.83 & 695.93 $\pm$ 0.82 & 1426.35 $\pm$ 18.37 & 3158.12 $\pm$ 25.62 \\
+%		5000 & 96960.01 $\pm$ 2127.70 & 814.11 $\pm$ 7.23 & 1634.95 $\pm$ 19.74 & 3573.75 $\pm$ 41.07 \\
+% 		\bottomrule
+% 	\end{tabular}
+%\end{table*}
 
-\begin{table}
- 	\centering
-   \caption{Comparison of the average execution times (in [ms]) of the \abbrAgglomerativeClustering{} and the \MojAlg{} for different data sizes and granule numbers.}
- 	\label{id:tab:comparing-times}
- 	\begin{tabular}{rrrrr}
- 		\toprule
-                &  & \multicolumn{3}{c}{\MojAlg, number of granules} \\
-      \cmidrule(lr){3-5}
- 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
- 		\midrule
- 		500  & 256.15 & 79.31 & 166.93 & 527.55 \\
-		1000 & 1092.4 & 131.34 & 300.99 & 944.47 \\
-		1500 & 2725.91 & 189.25 & 564.14 & 1269.19 \\
-		2000 & 7125.25 & 280.46 & 664.66 & 1546.45 \\
-		2500 & 14676.58 & 331.97 & 821.36 & 1848.87 \\
-		3000 & 24289.29 & 474.25 & 1000.07 & 2197.36 \\
-		3500 & 36747.48 & 554.55 & 1122.44 & 2546.56 \\
-		4000 & 52439.32 & 629.62 & 1310.48 & 2901.85 \\
-		4500 & 71895.08 & 696.23 & 1460.06 & 3233.01 \\
-		5000 & 95497.87 & 778.06 & 1590.62 & 3540.35 \\
- 		\bottomrule
- 	\end{tabular}
-\end{table}
+
+\begin{table*}
+	\centering
+	\caption{Comparison of the average execution times (in [ms]) of the \abbrAgglomerativeClustering{} and the \MojAlg{} for different data sizes and granule numbers. Symbols $\downarrow$ and $\uparrow$ denote statistically significant decrease (speedup) and increase (slowdown) in execution time, respectively, compared to \abbrAgglomerativeClustering{} (Welch's $t$-test, $\alpha = 0.05$).}
+	\label{id:tab:comparing-times}
+	\sisetup{
+		separate-uncertainty = true,
+		table-align-uncertainty = true,
+		table-align-text-post = false
+	}
+	\begin{tabular}{
+			r
+			S[table-format = 5.2(4.2)]
+			S[table-format = 3.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 4.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 4.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+		}
+		\toprule
+		&  & \multicolumn{3}{c}{\MojAlg, number of granules} \\
+		\cmidrule(lr){3-5}
+		{data size} & {\abbrAgglomerativeClustering} & {50}  & {100}  & {200}   \\
+		\midrule
+		500  &   251.59 +- 22.33   &  72.32 +- 8.22\textsuperscript{$\downarrow$}  &  169.55 +- 11.37\textsuperscript{$\downarrow$} &  518.02 +- 17.64\textsuperscript{$\uparrow$}   \\
+		1000 &  1080.16 +- 12.08   & 132.31 +- 9.05\textsuperscript{$\downarrow$}  &  287.60 +- 9.43\textsuperscript{$\downarrow$}  &  947.79 +- 14.41\textsuperscript{$\downarrow$} \\
+		1500 &  2691.36 +- 22.95   & 189.20 +- 9.22\textsuperscript{$\downarrow$}  &  538.50 +- 2.56\textsuperscript{$\downarrow$}  & 1264.34 +- 19.71\textsuperscript{$\downarrow$} \\
+		2000 &  6797.01 +- 76.50   & 277.09 +- 8.68\textsuperscript{$\downarrow$}  &  705.27 +- 16.00\textsuperscript{$\downarrow$} & 1587.74 +- 3.94\textsuperscript{$\downarrow$}  \\
+		2500 & 14227.63 +- 64.69   & 330.39 +- 1.07\textsuperscript{$\downarrow$}  &  871.76 +- 12.58\textsuperscript{$\downarrow$} & 1932.56 +- 16.70\textsuperscript{$\downarrow$} \\
+		3000 & 23583.55 +- 31.13   & 504.89 +- 1.68\textsuperscript{$\downarrow$}  & 1018.32 +- 6.87\textsuperscript{$\downarrow$}  & 2284.54 +- 10.38\textsuperscript{$\downarrow$} \\
+		3500 & 36709.59 +- 1032.23 & 587.60 +- 3.55\textsuperscript{$\downarrow$}  & 1185.16 +- 14.25\textsuperscript{$\downarrow$} & 2640.83 +- 7.31\textsuperscript{$\downarrow$}  \\
+		4000 & 54158.02 +- 382.47  & 641.14 +- 4.71\textsuperscript{$\downarrow$}  & 1294.93 +- 6.73\textsuperscript{$\downarrow$}  & 2839.24 +- 23.48\textsuperscript{$\downarrow$} \\
+		4500 & 70729.30 +- 258.83  & 695.93 +- 0.82\textsuperscript{$\downarrow$}  & 1426.35 +- 18.37\textsuperscript{$\downarrow$} & 3158.12 +- 25.62\textsuperscript{$\downarrow$} \\
+		5000 & 96960.01 +- 2127.70 & 814.11 +- 7.23\textsuperscript{$\downarrow$}  & 1634.95 +- 19.74\textsuperscript{$\downarrow$} & 3573.75 +- 41.07\textsuperscript{$\downarrow$} \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+
 % % % % % % % % % % % % % % % % % % % 
 \begin{figure}
  \centering
@@ -1076,27 +1225,61 @@ show that for a combination of large numbers of data points and granules, the ex
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
- \begin{table}
- 	\centering
- 	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers.}
- 	\label{id:tab:comparing-times-sklearn}
- 	\begin{tabular}{rrrrr}
- 		\toprule
-                &  & \multicolumn{3}{c}{\MojAlg, granules} \\
-      \cmidrule(lr){3-5}
- 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
- 		\midrule
- 		 1000 &    27.68 &  140.37 &   278.82 &   922.37 \\
-		 2000 &    39.44 &  252.88 &   662.75 &  1488.29 \\
-	 	 5000 &   312.70 &  774.75 &  1535.61 &  3344.13 \\
-		10000 &  1425.18 & 1465.33 &  3017.63 &  6566.77 \\
-		20000 &  6434.67 & 2925.11 &  6101.59 & 13076.91 \\
-		30000 & 15171.27 & 4659.39 &  9518.74 & 20115.51 \\
-		40000 & 29034.08 & 6226.38 & 12677.87 & 26848.27 \\
-		50000 & 47815.40 & 7811.42 & 15775.42 & 33288.67 \\
- 		\bottomrule
- 	\end{tabular}
- \end{table}
+% \begin{table*}
+% 	\centering
+% 	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers.}
+% 	\label{id:tab:comparing-times-sklearn}
+% 	\begin{tabular}{rrrrr}
+% 		\toprule
+%                &  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%      \cmidrule(lr){3-5}
+% 		data size & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+% 		\midrule
+% 		 1000 &    27.79 $\pm$ 35.47 &  134.46 $\pm$ 11.00 &   280.65 $\pm$ 7.95 &   944.31 $\pm$ 15.93 \\
+%		 2000 &    37.43 $\pm$ 7.50 &  246.50 $\pm$ 10.08 &   696.22 $\pm$ 5.35 &  1606.10 $\pm$ 23.59 \\
+%	 	 5000 &   297.81 $\pm$ 12.65 &  817.33 $\pm$ 6.50 &  1647.18 $\pm$ 20.38 &  3560.70 $\pm$ 51.24 \\
+%		10000 &  1389.35 $\pm$ 13.08 & 1537.67 $\pm$ 9.67 &  3124.14 $\pm$ 29.08 &  6820.23 $\pm$ 41.88\\
+%		20000 &  6302.21 $\pm$ 41.22 & 2977.08 $\pm$ 18.80 &  6131.76 $\pm$ 4.74 & 13097.59 $\pm$ 26.02 \\
+%		30000 & 14952.86 $\pm$ 99.43 & 4705.75 $\pm$ 59.80 &  9567.49 $\pm$ 22.33 & 20117.69 $\pm$ 66.01 \\
+%		40000 & 28152.03 $\pm$ 197.12 & 6296.01 $\pm$ 106.24 & 12690.95 $\pm$ 41.46 & 26731.11 $\pm$ 176.32 \\
+%		50000 & 47310.92 $\pm$ 93.53 & 7899.65 $\pm$ 121.09 & 15807.53 $\pm$ 31.62 & 33251.70 $\pm$ 24.15 \\
+% 		\bottomrule
+% 	\end{tabular}
+% \end{table*}
+\begin{table*}
+	\centering
+	\caption{Comparison of average execution times (in [ms]) of the \texttt{scikit-learn} library's strict and proposed fuzzy agglomerative hierarchical clustering algorithms for different data and granule numbers. Symbols $\downarrow$ and $\uparrow$ denote statistically significant decrease (speedup) and increase (slowdown) in execution time, respectively, compared to \abbrAgglomerativeClustering{} (Welch's $t$-test, $\alpha = 0.05$).}
+	\label{id:tab:comparing-times-sklearn}
+	\sisetup{
+		separate-uncertainty = true,
+		table-align-uncertainty = true,
+		table-align-text-post = false
+	}
+	\begin{tabular}{
+			r
+			S[table-format = 5.2(3.2)]
+			S[table-format = 4.2(3.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 5.2(2.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+			S[table-format = 5.2(3.2), table-space-text-post = \textsuperscript{$\uparrow$}]
+		}
+		\toprule
+		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+		\cmidrule(lr){3-5}
+		{data size} & {\texttt{scikit-learn}} & {50}  & {100}  & {200}   \\
+		\midrule
+		1000 &    27.79 +- 35.47  &  134.46 +- 11.00\textsuperscript{$\uparrow$}   &   280.65 +- 7.95\textsuperscript{$\uparrow$}   &   944.31 +- 15.93\textsuperscript{$\uparrow$}   \\
+		2000 &    37.43 +- 7.50   &  246.50 +- 10.08\textsuperscript{$\uparrow$}   &   696.22 +- 5.35\textsuperscript{$\uparrow$}   &  1606.10 +- 23.59\textsuperscript{$\uparrow$}   \\
+		5000 &   297.81 +- 12.65  &  817.33 +- 6.50\textsuperscript{$\uparrow$}    &  1647.18 +- 20.38\textsuperscript{$\uparrow$}  &  3560.70 +- 51.24\textsuperscript{$\uparrow$}   \\
+		10000 &  1389.35 +- 13.08  & 1537.67 +- 9.67\textsuperscript{$\uparrow$}    &  3124.14 +- 29.08\textsuperscript{$\uparrow$}  &  6820.23 +- 41.88\textsuperscript{$\uparrow$}   \\
+		20000 &  6302.21 +- 41.22  & 2977.08 +- 18.80\textsuperscript{$\downarrow$} &  6131.76 +- 4.74\textsuperscript{$\downarrow$} & 13097.59 +- 26.02\textsuperscript{$\uparrow$}   \\
+		30000 & 14952.86 +- 99.43  & 4705.75 +- 59.80\textsuperscript{$\downarrow$} &  9567.49 +- 22.33\textsuperscript{$\downarrow$} & 20117.69 +- 66.01\textsuperscript{$\uparrow$}   \\
+		40000 & 28152.03 +- 197.12 & 6296.01 +- 106.24\textsuperscript{$\downarrow$} & 12690.95 +- 41.46\textsuperscript{$\downarrow$} & 26731.11 +- 176.32\textsuperscript{$\downarrow$} \\
+		50000 & 47310.92 +- 93.53  & 7899.65 +- 121.09\textsuperscript{$\downarrow$} & 15807.53 +- 31.62\textsuperscript{$\downarrow$} & 33251.70 +- 24.15\textsuperscript{$\downarrow$} \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+
 % % % % % % % % % % % % % % % % % % % 
 \begin{figure}
  \centering
@@ -1108,7 +1291,7 @@ show that for a combination of large numbers of data points and granules, the ex
          height=0.45\textwidth,
          legend style={at={(0.7,0.95)}},
          ]
-         \addplot[mark=*]        table[x=n,y=sl]    {\jobname-scikit.data}; \addlegendentry{\abbrAgglomerativeClustering};
+         \addplot[mark=*]        table[x=n,y=sl]    {\jobname-scikit.data}; \addlegendentry{\texttt{scikit-learn}};
          \addplot[mark=triangle] table[x=n,y=G50]   {\jobname-scikit.data}; \addlegendentry{\MojAlg{} 50 grs};
          \addplot[mark=square]   table[x=n,y=G100]  {\jobname-scikit.data}; \addlegendentry{\MojAlg{} 100 grs};
          \addplot[mark=o]        table[x=n,y=G200]  {\jobname-scikit.data}; \addlegendentry{\MojAlg{} 200 grs};
@@ -1118,6 +1301,7 @@ show that for a combination of large numbers of data points and granules, the ex
  	\label{id:fig:comparing-times-sklearn}
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
  
  \begin{table}
  	\centering
@@ -1167,11 +1351,31 @@ show that for a combination of large numbers of data points and granules, the ex
 \subsection{Quality of clustering} 
 
 The aim of the \MojAlg{} algorithm is to reduce the time complexity of the agglomerative hierarchical clustering algorithm, while maintaining the quality of clustering results.
-Our approach is expected to elaborate the same or similar clustering results as the general agglomerative hierarchical clustering algorithm \abbrAgglomerativeClustering, but in a shorter time.
+Our approach is expected to elaborate the same or similar clustering results as the general agglomerative hierarchical clustering algorithm \abbrAgglomerativeClustering\ but in a shorter time.
 The \abbrAgglomerativeClustering{} algorithm assigns each data item with a cluster label.
 \MojAlg{} clusters fuzzy granules instead of the original crisp data. 
 The assignment of original data points to clusters is based on the memberships of the data items to fuzzy granules and the memberships of fuzzy granules to clusters.
-This is why the assignment of data points with labels is not as straightforward .
+This is why the assignment of data points with labels is not as straightforward.
+The procedure is presented in Alg. \ref{alg:similarity_membership:short}.
+Each data item $\wX_i$ is assigned to the $j$-th granule such that the value of $\ClusterMembership_{ij} = \max{\wClusterMembership_i}$. 
+
+\begin{algorithm}[]
+\caption{Elaboration of the labels of the data items}
+\label{alg:similarity_membership:short}
+\begin{algorithmic}[1]
+	\REQUIRE $\zX$: original data points 
+	\REQUIRE $\zGranula$: granules elaborated by \MojAlg{}
+	\REQUIRE $\wEtykieta_{\Granula}$: array of $\nGranula$ labels elaborated for granules
+	\REQUIRE $\mClusterMembership$: cluster membership matrix of the FCM algorithm 
+	\STATE $\wEtykieta_{\X} \gets$ \textbf{array} $1 .. \nX$ \textbf{of} $\varnothing$ \COMMENT{array for data labels}
+%	\STATE $\wEtykieta_{\X} \gets \varnothing$ \COMMENT{empty array of $\nX$ labels for data points}
+	\FOR{each data item $\wX \in \zX$} 
+	\STATE $\Granula \gets$ granule to which $\wX$ has the highest membership in $\mClusterMembership$
+	\STATE $\wEtykieta_{\X}[\wX] \gets \wEtykieta_{\Granula}[\Granula]$ \COMMENT{granule's label becomes the point's label}
+	\ENDFOR
+	\RETURN $\wEtykieta_{\X}$ \COMMENT{vector of labels for each data point}
+\end{algorithmic}
+\end{algorithm}
 
 % The procedure is presented in Alg. \ref{alg:similarity_membership}.
 % The procedure takes as input the original data points $\zX$, the set of granules $\zGranula$ and labels of the granules $\wEtykieta_\Granula$.
@@ -1180,8 +1384,9 @@ This is why the assignment of data points with labels is not as straightforward 
 % In case of granules based on triangular \efn s, it is possible that the membership of a data point to all granules is equal to 0.
 % This is due to the finite support of triangular \efn s.
 % The procedure returns the array of labels $\wEtykieta_\X$ for each data point (line \ref{alg:similarity_membership:return}).
+ 
 
-\zlremark{To jest bardziej skomplikowany sposób, który był omawiany w pracy magisterskiej. Poza tym, że mogły pojawić sie szumy, nie wprowadził on żadnych nowych inFORmacji. Wszystkie tabele z wartościami wyników, które zostały w artykule, dotycza prostszej metody, opisanej w nastepujacym akapicie:} \ksremark{Zgubiłem sie. Jak powinno być?}
+
 
 % \begin{algorithm}[t]
 %     \caption{Elaboration of the membership of a data point to a granule based on the $\tnorm$-similarity relation $\nPodobienstwo$}
@@ -1225,29 +1430,29 @@ The expected labels $\wEtykietaExp_\X$ are considered as the ground truth, while
 
 The total accuracy $\accuracy$ is elaborated from the confusion matrix $\mConfusionMatrix = \{\ConfusionMatrix_{ij}\}$ as
  \begin{align}
- 	\accuracy = \frac{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{ii}}{\sum_{i=0}^{\nKlaster}\sum_{j=0}^{\nKlaster}\ConfusionMatrix_{ij}} 
- 	 = \frac{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{ii}}{\nX},
+ 	\accuracy = \frac{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{ii}}{\sum_{i=1}^{\nKlaster}\sum_{j=1}^{\nKlaster}\ConfusionMatrix_{ij}} 
+ 	 = \frac{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{ii}}{\nX},
  \end{align}
  where $\nX$ is the number of data points.
 The recall $\recall$ and precision $\precision$ are first calculated separately for each cluster $\klaster$: 
  %
  \begin{align}
- 	\recall_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{\klaster i}},
+ 	\recall_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{\klaster i}},
  	\label{eq:recall}
  \end{align}
  %
  \begin{align}
- 	\precision_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=0}^{\nKlaster}\ConfusionMatrix_{i \klaster}}.
+ 	\precision_{\klaster} = \frac{\ConfusionMatrix_{\klaster\klaster}}{\sum_{i=1}^{\nKlaster}\ConfusionMatrix_{i \klaster}}.
  	\label{eq:precision}
  \end{align}
  %
- The the recall $\recall$ and precision $\precision$ for the whole clustering are calculated as the arithmetic mean of the partial metrics:
+ The recall $\recall$ and precision $\precision$ for the whole clustering are calculated as the arithmetic mean of the partial metrics:
  \begin{align}
- 	\recall = \frac{\sum_{i=0}^{\nKlaster}\recall_{i}}{\nKlaster},
+ 	\recall = \frac{\sum_{i=1}^{\nKlaster}\recall_{i}}{\nKlaster},
  \end{align}
  where $\nKlaster$ is the number of clusters, and
  \begin{align}
- 	\precision = \frac{\sum_{i=0}^{\nKlaster}\precision_{i}}{\nKlaster}.
+ 	\precision = \frac{\sum_{i=1}^{\nKlaster}\precision_{i}}{\nKlaster}.
  \end{align}
  %
  
@@ -1262,152 +1467,549 @@ The recall $\recall$ and precision $\precision$ are first calculated separately 
 % In our research, this is the case of triangular \efn s (Fig. \ref{fig:S:t}).
  
 
-Tab. 
-\ref{id:tab:acc-sl-strict}-\ref{id:tab:prec-cl-strict}
-present the maximal accuracy, recall, and precision for the single and complete linkage, respectively for all combinations of $\xi$ values and granule shapes, averaged for each original data size.
-The values are \num{1.0000} for all almost all datasets, data sizes, and numbers of granules.
-Only for some cases the values are slightly lower and for all cases except \blobs{} and 200 granules they are still higher than the crisp algorithm's results.
-However, it has to be highlighted that the results for the complete linkage\  (Tab. \ref{id:tab:acc-cl-strict}-\ref{id:tab:prec-cl-strict}) are poorer than for the single linkage.
-This is not a fault of the algorithm but it is caused by the geometrical relations between data points and the maximum distance used by the complete linkage approach.
- 
+Measurements were collected for different linkages (\SingleLinkage{}, \CompleteLinkage{}), granule numbers (50, 100, 200), relationship types (triangular, exponential, gaussian) and $\xi$ values ($\xi = \{0.05, 0.1, ..., 0.95\}$), for each data file. Each such combination was measured 10 times without setting random seed for the FCM algorithm, so that granules would differ between runs, and an average was calculated.
+
+%Tab. 
+%\ref{id:tab:acc-sl-strict}-\ref{id:tab:prec-sl-std}
+%present the average and standard deviation of accuracy, recall, and precision respectively for the single linkage, for all combinations of $\xi$ values and granule shapes, averaged for each data shape.
+%The averages for \laguna{} dataset and for \blobs{} with 50 granules are higher than the crisp algorithm's results. Other results are slightly lower, but mostly above 90\%. What must be noted is that certain parameter combinations tend to result in better metric values: the maximum values of the metrics are 100\% for all data shapes and granule numbers.
+%
+%% The values are \num{1.0000} for all almost all datasets, data sizes, and numbers of granules.
+%% Only for some cases the values are slightly lower and for all cases except \blobs{} and 200 granules they are still higher than the crisp algorithm's results.
+%The results for the complete linkage\  (Tab. \ref{id:tab:acc-cl-strict}-\ref{id:tab:prec-cl-std}) are poorer than for the single linkage.
+%This is not a fault of the algorithm but it is caused by the geometrical relations between data points and the maximum distance used by the complete linkage approach.
+% 
 
 
- \begin{table}
+% \begin{table}
+%	\centering
+%    \caption{Average accuracy of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:acc-sl-strict}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+%		\blobs\                  &            0.9899            & 0.9989 & 0.9870 &       0.9737        \\
+%		\circles\                &            1.0000            & 0.9989 & 0.9989 &       0.9974        \\
+%		\corners\                &            1.0000            & 0.9303 & 0.9493 &       0.9710        \\
+%		\crescents\              &            1.0000            & 0.9945 & 0.9890 &       0.9941        \\
+%		\laguna\                 &            0.9125            & 0.9887 & 0.9942 &       0.9849        \\
+%		\spheres\                &            1.0000            & 0.9754 & 0.9915 &       0.9979        \\ \bottomrule
+%	\end{tabular}
+%\end{table}
+%
+% \begin{table}
+%	\centering
+%    \caption{Standard deviation of accuracy of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:acc-sl-std}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%		\cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+%		\midrule
+%		\blobs\ & 0.0107 & 0.0033 & 0.0232 & 0.0280 \\
+%		\circles\ & 0.0000 & 0.0198 & 0.0076 & 0.0256 \\
+%		\corners\ & 0.0000 & 0.1267 & 0.1189 & 0.0851 \\
+%		\crescents\ & 0.0000 & 0.0388 & 0.0475 & 0.0340 \\
+%		\laguna\ & 0.0834 & 0.0280 & 0.0180 & 0.0377 \\
+%		\spheres\ & 0.0000 & 0.0428 & 0.0241 & 0.0106 \\
+%		\bottomrule
+%	\end{tabular}
+%\end{table}
+
+%\begin{table*}
+%	\centering
+%	\caption{Average accuracy $\pm$ standard deviation of hierarchical clustering with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{tab:acc-sl-combined}
+%		\begin{tabular}{lcccc}
+%			\toprule
+%			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+%			\cmidrule(lr){3-5}
+%			crisp data & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+%			\midrule
+%			\blobs\     & 0.9899 $\pm$ 0.0107 & {0.9989 $\pm$ 0.0033} & 0.9870 $\pm$ 0.0232 & 0.9737 $\pm$ 0.0280 \\
+%			\circles\   & {1.0000 $\pm$ 0.0000} & 0.9989 $\pm$ 0.0198 & 0.9989 $\pm$ 0.0076 & 0.9974 $\pm$ 0.0256 \\
+%			\corners\   & {1.0000 $\pm$ 0.0000} & 0.9303 $\pm$ 0.1267 & 0.9493 $\pm$ 0.1189 & 0.9710 $\pm$ 0.0851 \\
+%			\crescents\ & {1.0000 $\pm$ 0.0000} & 0.9945 $\pm$ 0.0388 & 0.9890 $\pm$ 0.0475 & 0.9941 $\pm$ 0.0340 \\
+%			\laguna\    & 0.9125 $\pm$ 0.0834 & 0.9887 $\pm$ 0.0280 & {0.9942 $\pm$ 0.0180} & 0.9849 $\pm$ 0.0377 \\
+%			\spheres\   & {1.0000 $\pm$ 0.0000} & 0.9754 $\pm$ 0.0428 & 0.9915 $\pm$ 0.0241 & 0.9979 $\pm$ 0.0106 \\
+%		 
+%			\bottomrule
+%		\end{tabular}%
+%\end{table*}
+
+% 1. ACCURACY - SINGLE LINKAGE
+\begin{table*}
 	\centering
-    \caption{Maximal accuracy of hierarchical clustering of data with the strict \SingleLinkage{} algorithm}
-	\label{id:tab:acc-sl-strict}
-	\begin{tabular}{lcccc}
-		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.9899 & 0.9999 & 0.9939 & 0.9696 \\
-		\circles\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\corners\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\crescents\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\laguna\ & 0.9125 & 0.9997 & 0.9998 & 0.9999 \\
-		\spheres\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\bottomrule
-	\end{tabular}
-\end{table}
+	\caption{Average accuracy $\pm$ standard deviation of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm ($\uparrow$/$\downarrow$ indicate higher/lower mean value compared to the strict baseline; Friedman test $p = 0.2943$). W/T/L denotes the number of wins, ties, and losses against the strict baseline across all datasets. $\approx$ indicates no statistically significant difference according to the Wilcoxon signed-rank test ($\alpha = 0.05$).}
+	\label{id:tab:acc-sl-combined}
+		\begin{tabular}{lcccc}
+			\toprule
+			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+			\cmidrule(lr){3-5}
+			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+			\midrule
+			\blobs\     & 0.9899 $\pm$ 0.0107 & 0.9989 $\pm$ 0.0033$^{\uparrow}$   & 0.9870 $\pm$ 0.0232$^{\downarrow}$ & 0.9737 $\pm$ 0.0280$^{\downarrow}$ \\
+			\circles\   & 1.0000 $\pm$ 0.0000 & 0.9989 $\pm$ 0.0198$^{\downarrow}$ & 0.9989 $\pm$ 0.0076$^{\downarrow}$ & 0.9974 $\pm$ 0.0256$^{\downarrow}$ \\
+			\corners\   & 1.0000 $\pm$ 0.0000 & 0.9303 $\pm$ 0.1267$^{\downarrow}$ & 0.9493 $\pm$ 0.1189$^{\downarrow}$ & 0.9710 $\pm$ 0.0851$^{\downarrow}$ \\
+			\crescents\ & 1.0000 $\pm$ 0.0000 & 0.9945 $\pm$ 0.0388$^{\downarrow}$ & 0.9890 $\pm$ 0.0475$^{\downarrow}$ & 0.9941 $\pm$ 0.0340$^{\downarrow}$ \\
+			\laguna\    & 0.9125 $\pm$ 0.0834 & 0.9887 $\pm$ 0.0280$^{\uparrow}$   & 0.9942 $\pm$ 0.0180$^{\uparrow}$   & 0.9849 $\pm$ 0.0377$^{\uparrow}$   \\
+			\spheres\   & 1.0000 $\pm$ 0.0000 & 0.9754 $\pm$ 0.0428$^{\downarrow}$ & 0.9915 $\pm$ 0.0241$^{\downarrow}$ & 0.9979 $\pm$ 0.0106$^{\downarrow}$ \\ 
+			\midrule
+			W/T/L       & --                  & 2/0/4                              & 1/0/5                              & 1/0/5                              \\
+			Wilcoxon $p$& --                  & 0.8438 ($\approx$)                 & 0.4375 ($\approx$)                 & 0.4375 ($\approx$)                 \\
+			\bottomrule
+		\end{tabular}%
+\end{table*}
 
-\begin{table}
+% 2. RECALL - SINGLE LINKAGE
+\begin{table*}
 	\centering
-   \caption{Maximal recall of hierarchical clustering of data with the strict \SingleLinkage{} algorithm}
-	\label{id:tab:rec-sl-strict}
-	\begin{tabular}{lcccc}
-		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.8333 & 1.0000 & 0.9571 & 0.7487 \\
-		\circles\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\corners\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\crescents\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\laguna\ & 0.7084 & 0.9990 & 0.9995 & 0.9997 \\
-		\spheres\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\bottomrule
-	\end{tabular}
-\end{table}  
+	\caption{Average recall ($\pm$ standard deviation) of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm ($\uparrow$/$\downarrow$ indicate higher/lower mean value compared to the strict baseline; Friedman test $p = 0.4936$). W/T/L denotes the number of wins, ties, and losses against the strict baseline across all datasets. $\approx$ indicates no statistically significant difference according to the Wilcoxon signed-rank test ($\alpha = 0.05$).}
+	\label{id:tab:rec-sl-combined}
+		\begin{tabular}{lcccc}
+			\toprule
+			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+			\cmidrule(lr){3-5}
+			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+			\midrule
+			\blobs\     & 0.8333 $\pm$ 0.1782 & 0.9917 $\pm$ 0.0262$^{\uparrow}$   & 0.8765 $\pm$ 0.2163$^{\uparrow}$   & 0.7463 $\pm$ 0.2448$^{\downarrow}$ \\
+			\circles\   & 1.0000 $\pm$ 0.0000 & 0.9947 $\pm$ 0.0326$^{\downarrow}$ & 0.9982 $\pm$ 0.0122$^{\downarrow}$ & 0.9965 $\pm$ 0.0334$^{\downarrow}$ \\
+			\corners\   & 1.0000 $\pm$ 0.0000 & 0.9303 $\pm$ 0.1267$^{\downarrow}$ & 0.9493 $\pm$ 0.1189$^{\downarrow}$ & 0.9710 $\pm$ 0.0851$^{\downarrow}$ \\
+			\crescents\ & 1.0000 $\pm$ 0.0000 & 0.9945 $\pm$ 0.0388$^{\downarrow}$ & 0.9890 $\pm$ 0.0475$^{\downarrow}$ & 0.9941 $\pm$ 0.0340$^{\downarrow}$ \\
+			\laguna\    & 0.7084 $\pm$ 0.2781 & 0.9791 $\pm$ 0.0521$^{\uparrow}$   & 0.9828 $\pm$ 0.0505$^{\uparrow}$   & 0.9577 $\pm$ 0.0823$^{\uparrow}$   \\
+			\spheres\   & 1.0000 $\pm$ 0.0000 & 0.9044 $\pm$ 0.1666$^{\downarrow}$ & 0.9634 $\pm$ 0.1047$^{\downarrow}$ & 0.9904 $\pm$ 0.0486$^{\downarrow}$ \\ 
+			\midrule
+			W/T/L       & --                  & 2/0/4                              & 2/0/4                              & 1/0/5                              \\
+			Wilcoxon $p$& --                  & 1.0000 ($\approx$)                 & 1.0000 ($\approx$)                 & 0.4375 ($\approx$)                 \\
+			\bottomrule
+		\end{tabular}%
+\end{table*}
 
-\begin{table}
+% 3. PRECISION - SINGLE LINKAGE
+\begin{table*}
 	\centering
-   \caption{Maximal precision of hierarchical clustering of data with the strict \SingleLinkage{} algorithm}
-	\label{id:tab:prec-sl-strict}
-	\begin{tabular}{lcccc}
-		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.8295 & 0.9990 & 0.9392 & 0.7282 \\
-		\circles\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\corners\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\crescents\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\laguna\ & 0.8375 & 0.9996 & 0.9998 & 0.9998 \\
-		\spheres\ & 1.0000 & 1.0000 & 1.0000 & 1.0000 \\
-		\bottomrule
-	\end{tabular}
-\end{table}  
+	\caption{Average precision ($\pm$ standard deviation) of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm ($\uparrow$/$\downarrow$ indicate higher/lower mean value compared to the strict baseline; Friedman test $p = 0.4768$). W/T/L denotes the number of wins, ties, and losses against the strict baseline across all datasets. $\approx$ indicates no statistically significant difference according to the Wilcoxon signed-rank test ($\alpha = 0.05$).}
+	\label{id:tab:prec-sl-combined}
+		\begin{tabular}{lcccc}
+			\toprule
+			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+			\cmidrule(lr){3-5}
+			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+			\midrule
+			\blobs\     & 0.8295 $\pm$ 0.1814 & 0.9902 $\pm$ 0.0268$^{\uparrow}$   & 0.8692 $\pm$ 0.2276$^{\uparrow}$   & 0.7301 $\pm$ 0.2597$^{\downarrow}$ \\
+			\circles\   & 1.0000 $\pm$ 0.0000 & 0.9974 $\pm$ 0.0181$^{\downarrow}$ & 0.9994 $\pm$ 0.0042$^{\downarrow}$ & 0.9961 $\pm$ 0.0381$^{\downarrow}$ \\
+			\corners\   & 1.0000 $\pm$ 0.0000 & 0.9375 $\pm$ 0.1052$^{\downarrow}$ & 0.9571 $\pm$ 0.0942$^{\downarrow}$ & 0.9747 $\pm$ 0.0708$^{\downarrow}$ \\
+			\crescents\ & 1.0000 $\pm$ 0.0000 & 0.9968 $\pm$ 0.0229$^{\downarrow}$ & 0.9937 $\pm$ 0.0271$^{\downarrow}$ & 0.9968 $\pm$ 0.0185$^{\downarrow}$ \\
+			\laguna\    & 0.8375 $\pm$ 0.1922 & 0.9840 $\pm$ 0.0401$^{\uparrow}$   & 0.9905 $\pm$ 0.0292$^{\uparrow}$   & 0.9749 $\pm$ 0.0562$^{\uparrow}$   \\
+			\spheres\   & 1.0000 $\pm$ 0.0000 & 0.8983 $\pm$ 0.1773$^{\downarrow}$ & 0.9605 $\pm$ 0.1131$^{\downarrow}$ & 0.9895 $\pm$ 0.0529$^{\downarrow}$ \\ 
+			\midrule
+			W/T/L       & --                  & 2/0/4                              & 2/0/4                              & 1/0/5                              \\
+			Wilcoxon $p$& --                  & 1.0000 ($\approx$)                 & 1.0000 ($\approx$)                 & 0.4375 ($\approx$)                 \\
+			\bottomrule
+		\end{tabular}%
+\end{table*}
 
-\begin{table}
-	\centering
-   \caption{Maximal accuracy of hierarchical clustering of data with the strict \CompleteLinkage{} algorithm}
-	\label{id:tab:acc-cl-strict}
-	\begin{tabular}{lcccc}
-		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.7261 & 0.9999 & 0.8956 & 0.7237 \\
-		\circles\ & 0.5620 & 0.5533 & 0.5330 & 0.5627 \\
-		\corners\ & 0.5265 & 0.4818 & 0.5053 & 0.5130 \\
-		\crescents\ & 0.7986 & 0.8012 & 0.8032 & 0.7822 \\
-		\laguna\ & 0.4508 & 0.4875 & 0.4653 & 0.4664 \\
-		\spheres\ & 0.5852 & 0.5712 & 0.5650 & 0.6615 \\
-		\bottomrule
-	\end{tabular}
-\end{table}  
 
-\begin{table}
-	\centering
-   \caption{Maximal recall of hierarchical clustering of data with the strict \CompleteLinkage{} algorithm}
-	\label{id:tab:rec-cl-strict}
-	\begin{tabular}{lcccc}
-		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.7825 & 1.0000 & 0.8822 & 0.9041 \\
-		\circles\ & 0.4900 & 0.4940 & 0.4876 & 0.5071 \\
-		\corners\ & 0.5265 & 0.4818 & 0.5053 & 0.5130 \\
-		\crescents\ & 0.7986 & 0.8012 & 0.8033 & 0.7822 \\
-		\laguna\ & 0.5447 & 0.6026 & 0.4856 & 0.5072 \\
-		\spheres\ & 0.5473 & 0.3729 & 0.4805 & 0.5897 \\
-		\bottomrule
-	\end{tabular}
-\end{table}  
+%\begin{table}
+%	\centering
+%   \caption{Average recall of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:rec-sl-strict}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+%		(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+%		\blobs\                  &            0.8333            & 0.9917 & 0.8765 &       0.7463        \\
+%		\circles\                &            1.0000            & 0.9947 & 0.9982 &       0.9965        \\
+%		\corners\                &            1.0000            & 0.9303 & 0.9493 &       0.9710        \\
+%		\crescents\              &            1.0000            & 0.9945 & 0.9890 &       0.9941        \\
+%		\laguna\                 &            0.7084            & 0.9791 & 0.9828 &       0.9577        \\
+%		\spheres\                &            1.0000            & 0.9044 & 0.9634 &       0.9904        \\ \bottomrule
+%	\end{tabular}
+%\end{table}  
+%
+%\begin{table}
+%	\centering
+%   \caption{Standard deviation of recall of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:rec-sl-std}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%		\cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+%		\midrule
+%		\blobs\ & 0.1782 & 0.0262 & 0.2163 & 0.2448 \\
+%		\circles\ & 0.0000 & 0.0326 & 0.0122 & 0.0334 \\
+%		\corners\ & 0.0000 & 0.1267 & 0.1189 & 0.0851 \\
+%		\crescents\ & 0.0000 & 0.0388 & 0.0475 & 0.0340 \\
+%		\laguna\ & 0.2781 & 0.0521 & 0.0505 & 0.0823 \\
+%		\spheres\ & 0.0000 & 0.1666 & 0.1047 & 0.0486 \\
+%		\bottomrule
+%	\end{tabular}
+%\end{table}  
 
-\begin{table}
+
+%\begin{table*}
+%	\centering
+%	\caption{Average recall $\pm$ standard deviation of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:rec-sl-combined}
+%		\begin{tabular}{lcccc}
+%			\toprule
+%			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+%			\cmidrule(lr){3-5}
+%			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+%			\midrule
+%			\blobs\     & 0.8333 $\pm$ 0.1782 & 0.9917 $\pm$ 0.0262 & 0.8765 $\pm$ 0.2163 & 0.7463 $\pm$ 0.2448 \\
+%			\circles\   & 1.0000 $\pm$ 0.0000 & 0.9947 $\pm$ 0.0326 & 0.9982 $\pm$ 0.0122 & 0.9965 $\pm$ 0.0334 \\
+%			\corners\   & 1.0000 $\pm$ 0.0000 & 0.9303 $\pm$ 0.1267 & 0.9493 $\pm$ 0.1189 & 0.9710 $\pm$ 0.0851 \\
+%			\crescents\ & 1.0000 $\pm$ 0.0000 & 0.9945 $\pm$ 0.0388 & 0.9890 $\pm$ 0.0475 & 0.9941 $\pm$ 0.0340 \\
+%			\laguna\    & 0.7084 $\pm$ 0.2781 & 0.9791 $\pm$ 0.0521 & 0.9828 $\pm$ 0.0505 & 0.9577 $\pm$ 0.0823 \\
+%			\spheres\   & 1.0000 $\pm$ 0.0000 & 0.9044 $\pm$ 0.1666 & 0.9634 $\pm$ 0.1047 & 0.9904 $\pm$ 0.0486 \\ 
+%			\bottomrule
+%		\end{tabular}%
+%\end{table*}
+
+%\begin{table}
+%	\centering
+%   \caption{Average precision of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:prec-sl-strict}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+%		(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+%		\blobs\                  &            0.8295            & 0.9902 & 0.8692 &       0.7301        \\
+%		\circles\                &            1.0000            & 0.9974 & 0.9994 &       0.9961        \\
+%		\corners\                &            1.0000            & 0.9375 & 0.9571 &       0.9747        \\
+%		\crescents\              &            1.0000            & 0.9968 & 0.9937 &       0.9968        \\
+%		\laguna\                 &            0.8375            & 0.9840 & 0.9905 &       0.9749        \\
+%		\spheres\                &            1.0000            & 0.8983 & 0.9605 &       0.9895        \\ \bottomrule
+%	\end{tabular}
+%\end{table}  
+%
+%\begin{table}
+%	\centering
+%   \caption{Standard deviation of precision of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:prec-sl-std}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%		\cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+%		\midrule
+%		\blobs\ & 0.1814 & 0.0268 & 0.2276 & 0.2597 \\
+%		\circles\ & 0.0000 & 0.0181 & 0.0042 & 0.0381 \\
+%		\corners\ & 0.0000 & 0.1052 & 0.0942 & 0.0708 \\
+%		\crescents\ & 0.0000 & 0.0229 & 0.0271 & 0.0185 \\
+%		\laguna\ & 0.1922 & 0.0401 & 0.0292 & 0.0562 \\
+%		\spheres\ & 0.0000 & 0.1773 & 0.1131 & 0.0529 \\
+%		\bottomrule
+%	\end{tabular}
+%\end{table}  
+%
+%
+%\begin{table*}
+%	\centering
+%	\caption{Average precision $\pm$ standard deviation of hierarchical clustering of data with the strict and \MojAlg{} \SingleLinkage{} algorithm}
+%	\label{id:tab:prec-sl-combined}
+%		\begin{tabular}{lcccc}
+%			\toprule
+%			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+%			\cmidrule(lr){3-5}
+%			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+%			\midrule
+%			\blobs\     & 0.8295 $\pm$ 0.1814 & 0.9902 $\pm$ 0.0268 & 0.8692 $\pm$ 0.2276 & 0.7301 $\pm$ 0.2597 \\
+%			\circles\   & 1.0000 $\pm$ 0.0000 & 0.9974 $\pm$ 0.0181 & 0.9994 $\pm$ 0.0042 & 0.9961 $\pm$ 0.0381 \\
+%			\corners\   & 1.0000 $\pm$ 0.0000 & 0.9375 $\pm$ 0.1052 & 0.9571 $\pm$ 0.0942 & 0.9747 $\pm$ 0.0708 \\
+%			\crescents\ & 1.0000 $\pm$ 0.0000 & 0.9968 $\pm$ 0.0229 & 0.9937 $\pm$ 0.0271 & 0.9968 $\pm$ 0.0185 \\
+%			\laguna\    & 0.8375 $\pm$ 0.1922 & 0.9840 $\pm$ 0.0401 & 0.9905 $\pm$ 0.0292 & 0.9749 $\pm$ 0.0562 \\
+%			\spheres\   & 1.0000 $\pm$ 0.0000 & 0.8983 $\pm$ 0.1773 & 0.9605 $\pm$ 0.1131 & 0.9895 $\pm$ 0.0529 \\ 
+%			\bottomrule
+%		\end{tabular}%
+%\end{table*}
+
+%\begin{table}
+%	\centering
+%   \caption{Average accuracy of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:acc-cl-strict}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+%		(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+%		\blobs\                  &            0.7261            & 0.9912 & 0.8891 &       0.7523        \\
+%		\circles\                &            0.5620            & 0.5733 & 0.5696 &       0.5645        \\
+%		\corners\                &            0.5265            & 0.5145 & 0.5152 &       0.5232        \\
+%		\crescents\              &            0.7986            & 0.8012 & 0.7945 &       0.7937        \\
+%		\laguna\                 &            0.4508            & 0.4618 & 0.4638 &       0.4613        \\
+%		\spheres\                &            0.5852            & 0.7081 & 0.7079 &       0.7071        \\ \bottomrule
+%	\end{tabular}
+%\end{table}  
+%
+%\begin{table}
+%	\centering
+%   \caption{Standard deviation of accuracy of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:acc-cl-std}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%		\cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+%		\midrule
+%		\blobs\ & 0.2197 & 0.0267 & 0.1846 & 0.2216 \\
+%		\circles\ & 0.0351 & 0.0132 & 0.0144 & 0.0148 \\
+%		\corners\ & 0.0616 & 0.0307 & 0.0222 & 0.0209 \\
+%		\crescents\ & 0.0475 & 0.0139 & 0.0159 & 0.0119 \\
+%		\laguna\ & 0.0671 & 0.0153 & 0.0153 & 0.0158 \\
+%		\spheres\ & 0.0724 & 0.0452 & 0.0361 & 0.0298 \\
+%		\bottomrule
+%	\end{tabular}
+%\end{table} 
+
+%\begin{table*}
+%	\centering
+%	\caption{Average accuracy $\pm$ standard deviation of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:acc-cl-combined}
+%		\begin{tabular}{lcccc}
+%			\toprule
+%			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+%			\cmidrule(lr){3-5}
+%			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+%			\midrule
+%			\blobs\     & 0.7261 $\pm$ 0.2197 & 0.9912 $\pm$ 0.0267 & 0.8891 $\pm$ 0.1846 & 0.7523 $\pm$ 0.2216 \\
+%			\circles\   & 0.5620 $\pm$ 0.0351 & 0.5733 $\pm$ 0.0132 & 0.5696 $\pm$ 0.0144 & 0.5645 $\pm$ 0.0148 \\
+%			\corners\   & 0.5265 $\pm$ 0.0616 & 0.5145 $\pm$ 0.0307 & 0.5152 $\pm$ 0.0222 & 0.5232 $\pm$ 0.0209 \\
+%			\crescents\ & 0.7986 $\pm$ 0.0475 & 0.8012 $\pm$ 0.0139 & 0.7945 $\pm$ 0.0159 & 0.7937 $\pm$ 0.0119 \\
+%			\laguna\    & 0.4508 $\pm$ 0.0671 & 0.4618 $\pm$ 0.0153 & 0.4638 $\pm$ 0.0153 & 0.4613 $\pm$ 0.0158 \\
+%			\spheres\   & 0.5852 $\pm$ 0.0724 & 0.7081 $\pm$ 0.0452 & 0.7079 $\pm$ 0.0361 & 0.7071 $\pm$ 0.0298 \\ 
+%			\bottomrule
+%		\end{tabular}%
+%\end{table*}
+
+
+%\begin{table}
+%	\centering
+%   \caption{Average recall of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:rec-cl-strict}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+%		(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+%		\blobs\                  &            0.7825            & 0.9923 & 0.8930 &       0.8011        \\
+%		\circles\                &            0.4900            & 0.4944 & 0.4947 &       0.4973        \\
+%		\corners\                &            0.5265            & 0.5145 & 0.5152 &       0.5232        \\
+%		\crescents\              &            0.7986            & 0.8012 & 0.7945 &       0.7937        \\
+%		\laguna\                 &            0.5447            & 0.5423 & 0.5518 &       0.5483        \\
+%		\spheres\                &            0.5473            & 0.4132 & 0.4091 &       0.4094        \\ \bottomrule
+%	\end{tabular}
+%\end{table}  
+%
+%\begin{table}
+%	\centering
+%   \caption{Standard deviation of recall of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:rec-cl-std}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%		\cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+%		\midrule
+%		\blobs\ & 0.2173 & 0.0251 & 0.1875 & 0.1925 \\
+%		\circles\ & 0.0381 & 0.0133 & 0.0120 & 0.0110 \\
+%		\corners\ & 0.0616 & 0.0307 & 0.0222 & 0.0209 \\
+%		\crescents\ & 0.0475 & 0.0139 & 0.0159 & 0.0119 \\
+%		\laguna\ & 0.1632 & 0.0442 & 0.0481 & 0.0465 \\
+%		\spheres\ & 0.2648 & 0.0344 & 0.0286 & 0.0283 \\
+%		\bottomrule
+%	\end{tabular}
+%\end{table}  
+
+%\begin{table*}
+%	\centering
+%	\caption{Average recall $\pm$ standard deviation of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:rec-cl-combined}
+%		\begin{tabular}{lcccc}
+%			\toprule
+%			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+%			\cmidrule(lr){3-5}
+%			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+%			\midrule
+%			\blobs\     & 0.7825 $\pm$ 0.2173 & 0.9923 $\pm$ 0.0251 & 0.8930 $\pm$ 0.1875 & 0.8011 $\pm$ 0.1925 \\
+%			\circles\   & 0.4900 $\pm$ 0.0381 & 0.4944 $\pm$ 0.0133 & 0.4947 $\pm$ 0.0120 & 0.4973 $\pm$ 0.0110 \\
+%			\corners\   & 0.5265 $\pm$ 0.0616 & 0.5145 $\pm$ 0.0307 & 0.5152 $\pm$ 0.0222 & 0.5232 $\pm$ 0.0209 \\
+%			\crescents\ & 0.7986 $\pm$ 0.0475 & 0.8012 $\pm$ 0.0139 & 0.7945 $\pm$ 0.0159 & 0.7937 $\pm$ 0.0119 \\
+%			\laguna\    & 0.5447 $\pm$ 0.1632 & 0.5423 $\pm$ 0.0442 & 0.5518 $\pm$ 0.0481 & 0.5483 $\pm$ 0.0465 \\
+%			\spheres\   & 0.5473 $\pm$ 0.2648 & 0.4132 $\pm$ 0.0344 & 0.4091 $\pm$ 0.0286 & 0.4094 $\pm$ 0.0283 \\ 
+%			\bottomrule
+%		\end{tabular}%
+%\end{table*}
+
+
+
+%
+%\begin{table}
+%	\centering
+%   \caption{Average precision of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:prec-cl-strict}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		                         &                              & \multicolumn{3}{c}{\MojAlg, granules} \\ \cmidrule
+%		(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering &   50   &  100   &         200         \\ \midrule
+%		\blobs\                  &            0.6054            & 0.9861 & 0.8400 &       0.6606        \\
+%		\circles\                &            0.4881            & 0.4917 & 0.4925 &       0.4963        \\
+%		\corners\                &            0.4956            & 0.4844 & 0.4832 &       0.4912        \\
+%		\crescents\              &            0.8372            & 0.8280 & 0.8195 &       0.8162        \\
+%		\laguna\                 &            0.3984            & 0.3923 & 0.3971 &       0.3953        \\
+%		\spheres\                &            0.5143            & 0.4457 & 0.4441 &       0.4445        \\ \bottomrule
+%	\end{tabular}
+%\end{table}  
+%
+%\begin{table}
+%	\centering
+%   \caption{Standard deviation of precision of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:prec-cl-std}
+%	\begin{tabular}{lcccc}
+%		\toprule
+%		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
+%		\cmidrule(lr){3-5}
+%		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
+%		\midrule
+%		\blobs\ & 0.2579 & 0.0322 & 0.2474 & 0.2785 \\
+%		\circles\ & 0.0369 & 0.0166 & 0.0140 & 0.0115 \\
+%		\corners\ & 0.0873 & 0.0338 & 0.0268 & 0.0262 \\
+%		\crescents\ & 0.0270 & 0.0151 & 0.0149 & 0.0126 \\
+%		\laguna\ & 0.0863 & 0.0239 & 0.0263 & 0.0254 \\
+%		\spheres\ & 0.0996 & 0.0133 & 0.0111 & 0.0113 \\
+%		\bottomrule
+%	\end{tabular}
+%\end{table}  
+
+%\begin{table*}
+%	\centering
+%	\caption{Average precision $\pm$ standard deviation of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm}
+%	\label{id:tab:prec-cl-combined}
+%		\begin{tabular}{lcccc}
+%			\toprule
+%			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+%			\cmidrule(lr){3-5}
+%			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+%			\midrule
+%			\blobs\     & 0.6054 $\pm$ 0.2579 & 0.9861 $\pm$ 0.0322 & 0.8400 $\pm$ 0.2474 & 0.6606 $\pm$ 0.2785 \\
+%			\circles\   & 0.4881 $\pm$ 0.0369 & 0.4917 $\pm$ 0.0166 & 0.4925 $\pm$ 0.0140 & 0.4963 $\pm$ 0.0115 \\
+%			\corners\   & 0.4956 $\pm$ 0.0873 & 0.4844 $\pm$ 0.0338 & 0.4832 $\pm$ 0.0268 & 0.4912 $\pm$ 0.0262 \\
+%			\crescents\ & 0.8372 $\pm$ 0.0270 & 0.8280 $\pm$ 0.0151 & 0.8195 $\pm$ 0.0149 & 0.8162 $\pm$ 0.0126 \\
+%			\laguna\    & 0.3984 $\pm$ 0.0863 & 0.3923 $\pm$ 0.0239 & 0.3971 $\pm$ 0.0263 & 0.3953 $\pm$ 0.0254 \\
+%			\spheres\   & 0.5143 $\pm$ 0.0996 & 0.4457 $\pm$ 0.0133 & 0.4441 $\pm$ 0.0111 & 0.4445 $\pm$ 0.0113 \\ 
+%			\bottomrule
+%		\end{tabular}%
+%\end{table*}
+
+%%%%%%%%%%%%%%%%%
+
+% 4. ACCURACY - COMPLETE LINKAGE
+\begin{table*}
 	\centering
-   \caption{Maximal precision of hierarchical clustering of data with the strict \CompleteLinkage{} algorithm}
-	\label{id:tab:prec-cl-strict}
-	\begin{tabular}{lcccc}
-		\toprule
-		&  & \multicolumn{3}{c}{\MojAlg, granules} \\
-		\cmidrule(lr){3-5}
-		{crisp data} & \abbrAgglomerativeClustering & 50  & 100  & 200   \\
-		\midrule
-		\blobs\ & 0.6054 & 0.9990 & 0.8753 & 0.6591 \\
-		\circles\ & 0.4881 & 0.4948 & 0.4880 & 0.5052 \\
-		\corners\ & 0.4956 & 0.4779 & 0.4631 & 0.4828 \\
-		\crescents\ & 0.8372 & 0.8072 & 0.8285 & 0.8093 \\
-		\laguna\ & 0.3984 & 0.4302 & 0.3561 & 0.3804 \\
-		\spheres\ & 0.5143 & 0.4480 & 0.4891 & 0.5324 \\
-		\bottomrule
-	\end{tabular}
-\end{table}  
+	\caption{Average accuracy ($\pm$ standard deviation) of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm ($\uparrow$/$\downarrow$ indicate higher/lower mean value compared to the strict baseline; Friedman test $p = 0.1447$). W/T/L denotes the number of wins, ties, and losses against the strict baseline across all datasets. $\approx$ indicates no statistically significant difference according to the Wilcoxon signed-rank test ($\alpha = 0.05$).}
+	\label{id:tab:acc-cl-combined}
+		\begin{tabular}{lcccc}
+			\toprule
+			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+			\cmidrule(lr){3-5}
+			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+			\midrule
+			\blobs\     & 0.7261 $\pm$ 0.2197 & 0.9912 $\pm$ 0.0267$^{\uparrow}$   & 0.8891 $\pm$ 0.1846$^{\uparrow}$   & 0.7523 $\pm$ 0.2216$^{\uparrow}$   \\
+			\circles\   & 0.5620 $\pm$ 0.0351 & 0.5733 $\pm$ 0.0132$^{\uparrow}$   & 0.5696 $\pm$ 0.0144$^{\uparrow}$   & 0.5645 $\pm$ 0.0148$^{\uparrow}$   \\
+			\corners\   & 0.5265 $\pm$ 0.0616 & 0.5145 $\pm$ 0.0307$^{\downarrow}$ & 0.5152 $\pm$ 0.0222$^{\downarrow}$ & 0.5232 $\pm$ 0.0209$^{\downarrow}$ \\
+			\crescents\ & 0.7986 $\pm$ 0.0475 & 0.8012 $\pm$ 0.0139$^{\uparrow}$   & 0.7945 $\pm$ 0.0159$^{\downarrow}$ & 0.7937 $\pm$ 0.0119$^{\downarrow}$ \\
+			\laguna\    & 0.4508 $\pm$ 0.0671 & 0.4618 $\pm$ 0.0153$^{\uparrow}$   & 0.4638 $\pm$ 0.0153$^{\uparrow}$   & 0.4613 $\pm$ 0.0158$^{\uparrow}$   \\
+			\spheres\   & 0.5852 $\pm$ 0.0724 & 0.7081 $\pm$ 0.0452$^{\uparrow}$   & 0.7079 $\pm$ 0.0361$^{\uparrow}$   & 0.7071 $\pm$ 0.0298$^{\uparrow}$   \\ 
+			\midrule
+			W/T/L       & --                  & 5/0/1                              & 4/0/2                              & 4/0/2                              \\
+			Wilcoxon $p$& --                  & 0.2188 ($\approx$)                 & 0.2188 ($\approx$)                 & 0.3125 ($\approx$)                 \\
+			\bottomrule
+		\end{tabular}%
+\end{table*}
+
+% 5. RECALL - COMPLETE LINKAGE
+\begin{table*}
+	\centering
+	\caption{Average recall ($\pm$ standard deviation) of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm ($\uparrow$/$\downarrow$ indicate higher/lower mean value compared to the strict baseline; Friedman test $p = 1.0000$). W/T/L denotes the number of wins, ties, and losses against the strict baseline across all datasets. $\approx$ indicates no statistically significant difference according to the Wilcoxon signed-rank test ($\alpha = 0.05$).}
+	\label{id:tab:rec-cl-combined}
+		\begin{tabular}{lcccc}
+			\toprule
+			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+			\cmidrule(lr){3-5}
+			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+			\midrule
+			\blobs\     & 0.7825 $\pm$ 0.2173 & 0.9923 $\pm$ 0.0251$^{\uparrow}$   & 0.8930 $\pm$ 0.1875$^{\uparrow}$   & 0.8011 $\pm$ 0.1925$^{\uparrow}$   \\
+			\circles\   & 0.4900 $\pm$ 0.0381 & 0.4944 $\pm$ 0.0133$^{\uparrow}$   & 0.4947 $\pm$ 0.0120$^{\uparrow}$   & 0.4973 $\pm$ 0.0110$^{\uparrow}$   \\
+			\corners\   & 0.5265 $\pm$ 0.0616 & 0.5145 $\pm$ 0.0307$^{\downarrow}$ & 0.5152 $\pm$ 0.0222$^{\downarrow}$ & 0.5232 $\pm$ 0.0209$^{\downarrow}$ \\
+			\crescents\ & 0.7986 $\pm$ 0.0475 & 0.8012 $\pm$ 0.0139$^{\uparrow}$   & 0.7945 $\pm$ 0.0159$^{\downarrow}$ & 0.7937 $\pm$ 0.0119$^{\downarrow}$ \\
+			\laguna\    & 0.5447 $\pm$ 0.1632 & 0.5423 $\pm$ 0.0442$^{\downarrow}$ & 0.5518 $\pm$ 0.0481$^{\uparrow}$   & 0.5483 $\pm$ 0.0465$^{\uparrow}$   \\
+			\spheres\   & 0.5473 $\pm$ 0.2648 & 0.4132 $\pm$ 0.0344$^{\downarrow}$ & 0.4091 $\pm$ 0.0286$^{\downarrow}$ & 0.4094 $\pm$ 0.0283$^{\downarrow}$ \\ 
+			\midrule
+			W/T/L       & --                  & 3/0/3                              & 3/0/3                              & 3/0/3                              \\
+			Wilcoxon $p$& --                  & 1.0000 ($\approx$)                 & 1.0000 ($\approx$)                 & 1.0000 ($\approx$)                 \\
+			\bottomrule
+		\end{tabular}%
+\end{table*}
+
+% 6. PRECISION - COMPLETE LINKAGE
+\begin{table*}
+	\centering
+	\caption{Average precision ($\pm$ standard deviation) of hierarchical clustering of data with the strict and \MojAlg{} \CompleteLinkage{} algorithm ($\uparrow$/$\downarrow$ indicate higher/lower mean value compared to the strict baseline; Friedman test $p = 0.7055$). W/T/L denotes the number of wins, ties, and losses against the strict baseline across all datasets. $\approx$ indicates no statistically significant difference according to the Wilcoxon signed-rank test ($\alpha = 0.05$).}
+	\label{id:tab:prec-cl-combined}
+		\begin{tabular}{lcccc}
+			\toprule
+			& & \multicolumn{3}{c}{\MojAlg, granules} \\ 
+			\cmidrule(lr){3-5}
+			{crisp data} & \abbrAgglomerativeClustering & 50 & 100 & 200 \\ 
+			\midrule
+			\blobs\     & 0.6054 $\pm$ 0.2579 & 0.9861 $\pm$ 0.0322$^{\uparrow}$   & 0.8400 $\pm$ 0.2474$^{\uparrow}$   & 0.6606 $\pm$ 0.2785$^{\uparrow}$   \\
+			\circles\   & 0.4881 $\pm$ 0.0369 & 0.4917 $\pm$ 0.0166$^{\uparrow}$   & 0.4925 $\pm$ 0.0140$^{\uparrow}$   & 0.4963 $\pm$ 0.0115$^{\uparrow}$   \\
+			\corners\   & 0.4956 $\pm$ 0.0873 & 0.4844 $\pm$ 0.0338$^{\downarrow}$ & 0.4832 $\pm$ 0.0268$^{\downarrow}$ & 0.4912 $\pm$ 0.0262$^{\downarrow}$ \\
+			\crescents\ & 0.8372 $\pm$ 0.0270 & 0.8280 $\pm$ 0.0151$^{\downarrow}$ & 0.8195 $\pm$ 0.0149$^{\downarrow}$ & 0.8162 $\pm$ 0.0126$^{\downarrow}$ \\
+			\laguna\    & 0.3984 $\pm$ 0.0863 & 0.3923 $\pm$ 0.0239$^{\downarrow}$ & 0.3971 $\pm$ 0.0263$^{\downarrow}$ & 0.3953 $\pm$ 0.0254$^{\downarrow}$ \\
+			\spheres\   & 0.5143 $\pm$ 0.0996 & 0.4457 $\pm$ 0.0133$^{\downarrow}$ & 0.4441 $\pm$ 0.0111$^{\downarrow}$ & 0.4445 $\pm$ 0.0113$^{\downarrow}$ \\
+			\midrule
+			W/T/L       & --                  & 2/0/4                              & 2/0/4                              & 2/0/4                              \\
+			Wilcoxon $p$& --                  & 0.5625 ($\approx$)                 & 0.6875 ($\approx$)                 & 0.6875 ($\approx$)                 \\
+			\bottomrule
+\end{tabular}%
+\end{table*}
+
+%%%%%%%%%%%%%%%%%%%
+
+To assess whether data granulation affects clustering quality in a statistically significant way, we conducted the non-parametric Friedman test across all benchmark datasets at a significance level of $\alpha = 0.05$, followed by pairwise Wilcoxon signed-rank tests comparing the strict baseline (\abbrAgglomerativeClustering) against each granular configuration (50, 100, and 200 granules). 
+The results are presented in Tab. 
+\ref{id:tab:acc-sl-combined}-\ref{id:tab:prec-sl-combined} (for \SingleLinkage)
+and Tab.
+\ref{id:tab:acc-cl-combined}-\ref{id:tab:prec-cl-combined} (for \CompleteLinkage).
+Across all evaluated metrics (accuracy, recall, and precision) and both linkage criteria (\SingleLinkage{} and \CompleteLinkage{}), the Friedman test yielded $p$-values ranging from $0.1447$ to $1.0000$, indicating no statistically significant differences between the strict algorithm and the proposed granular variants. 
+Similarly, all pairwise Wilcoxon tests resulted in $p > 0.21$. 
+From a practical perspective, this confirms that \MojAlg{} preserves clustering performance statistically indistinguishable from the exact hierarchical approach, while reducing data representation to a fraction of the original points. 
+Notably, on more complex or noisy structures such as \laguna{} and \blobs{}, granulation frequently improves both mean scores and result stability (lower standard deviation) by acting as an implicit smoothing mechanism.
+
+
 
 % % % % % % % % % % % % % % % % % % % % % 
 
 Fig. \ref{fig:corners:1000g}-\ref{fig:blobs:1000e} show the impact of the $\xi \in \{0.1, 0.5, 0.9\}$ parameter and the number of granules $\nGranula \in \{50, 100, 200\}$ on the results. 
-In these plots, the Gaussian fuzziness of granules is represented as ellipses at $\alpha$-cut 0.5.
-However, it never drops to zero because Gaussian fuzzy set has an infinite support. 
-
-
-The results show for 100 and 200 granules and $\xi \in \{0.1, 0.5\}$ the \MojAlg\ algorithm has successfully identified the clusters.
+In these plots, the fuzziness of Gaussian or exponential \efn s is represented as ellipses at $\alpha$-cut 0.5.
+However, it never drops to zero because of the infinite support of these fuzzy numbers.
+The results for 100 and 200 granules and $\xi \in \{0.1, 0.5\}$ show the \MojAlg\ algorithm has successfully identified the clusters.
 However, for the \circles\ the algorithm succeeded also for  50 granules and $\xi \neq 0.9$, 
-FOR \crescents\ for all $\xi$'s in 50 granules,
-FOR \laguna\ for all $\xi$'s in 50 and 100 granules,
+for \crescents\ for all $\xi$'s in 50 granules,
+for \laguna\ for all $\xi$'s in 50 and 100 granules.
 We can see the problem occurs for lower numbers of granules and for higher values of the $\xi$ parameter. 
-Actually, that are two faces of the same phenomenon.
-If the number of granules are lower, the granules become more fuzzy.
+Actually, these are two faces of the same phenomenon.
+If the number of granules is lower, the granules become more fuzzy.
 In such a case the fuzzy distances between fuzzy granules are indistinguishable and the search for a pair of the closest granules fails. 
-FOR higher values of $\xi$ the fuzziness of granules plays more important role in comparison of distances and causes the same problem with the indistinguishability.
+For higher values of $\xi$ the fuzziness of granules plays more important role in comparison of distances and causes the same problem with the indistinguishability.
 This implies a recommendation to avoid lower number of granules and higher values of $\xi$.
 
 The \blobs\ dataset is an interesting case.
@@ -1415,59 +2017,59 @@ The results (Fig. \ref{fig:blobs:1000e}) are not very successful.
 Only for 50 granules the algorithm elaborates correct clusters. 
 But the problem here is not the algorithm itself (hierarchical agglomerative clustering) but the granulation procedure. 
 The dataset is composed of one huge cluster and two tiny clusters in the right upper and lower parts. 
-FOR larger number of granules, the granulation procedure does not locate any granule in within these tiny clusters. 
+For larger number of granules, the granulation procedure does not locate any granule within these tiny clusters. 
 In such a case the hierarchical agglomeration cannot address these groups of data.
 
 
-The lower results of clusterization of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. for smaller datasets, all clusters are clearly separated. for larger datasets, the middle two clusters are joined, the datapoints in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
+The lower results of clustering of the \laguna{} dataset are explained in Fig. \ref{fig:laguna-blue}. 
+For smaller datasets, all clusters are clearly separated. 
+For larger datasets, the middle two clusters are joined, the data points in the middle of that joining might be classified as the other cluster than expected. Notably, \MojAlg{} performs better than the crisp \SingleLinkage{} algorithm, which tends to merge the two middle clusters into one.
 
-
-
-The impact of fuzzy relation type is the least pronounced. for each dataset, 100\% (or almost 100\% in \blobs{} and \laguna{} cases) accuracy can be achieved with any of the 3 relation types. However, there are differences when every parameter combination is taken into account: the total average accuracy is then highest for triangular relation and lowest for exponential relation. \ksremark{Czy to jest zwiazane z tym, że trójkatna relacja może generować szum?} \zlremark{Tabela? Wykres?}
+The impact of fuzzy relation type is the least pronounced. For each dataset, 100\% (or almost 100\% in \blobs{} and \laguna{} cases) accuracy can be achieved with any of the 3 relation types. However, there are differences when every parameter combination is taken into account: the total average accuracy is then highest for triangular relation and lowest for exponential relation. 
 
 Clustering of the \brightkite\ and \gowalla\ datasets is shown in Fig. \ref{fig:brightkite} and in Fig. \ref{fig:gowalla} respectively. Since the dataset is unlabelled, the results can be evaluated visually as the data represents continents. Clustering with the strict algorithm produces one big cluster consisting of most of the data and five small clusters representing singular points for the \brightkite\ dataset and two big clusters and four small ones for the \gowalla\ dataset. Clustering with \MojAlg{} results in groups mostly split by continents, concentrated in areas of higher density of data points. It is considerably closer to the expected result compared to the strict algorithm.
-It is also important that all data points were used in clustering with the \MojAlg\ , whereas the crisp \AgglomerativeClustering\ algorithm may need significantly longer time due to high memory requirements. %failed to handle all data. \zlremark{O ile \AgglomerativeClustering\ wystarczy pamieci, to raczej powinien sobie poradzić z całościa danych, tylko może mu to zajać kilkadziesiat godzin. Próbka 500 000 danych jest na tyle duża, żeby zawierała te same docelowe klastry, co pełne dane, ale na tyle mała, żeby algorytm wykonał sie w rozsadnym czasie.}
+It is also important that all data points were used in clustering with the \MojAlg, whereas the crisp \AgglomerativeClustering\ algorithm may need significantly longer time due to high memory requirements. %failed to handle all data. \zlremark{O ile \AgglomerativeClustering\ wystarczy pamieci, to raczej powinien sobie poradzić z całościa danych, tylko może mu to zajać kilkadziesiat godzin. Próbka 500 000 danych jest na tyle duża, żeby zawierała te same docelowe klastry, co pełne dane, ale na tyle mała, żeby algorytm wykonał sie w rozsadnym czasie.}
 This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present the results elaborated by \AgglomerativeClustering\ for a random sample of data points and Fig. \ref{fig:brightkite}(b) and Fig. \ref{fig:gowalla}(b) present the results return by \MojAlg\ for the whole dataset.
 
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/corners1000g_s_monochrome_p_only.pdf}
+	\includegraphics[width=0.5\textwidth]{\graf/corners1000g_s_monochrome_p_only.pdf}
     \caption{Results of clustering \MojAlg{} for the \corners{} dataset of size \num{1000} and Gaussian relation between fuzzy numbers, with \SingleLinkage{} connectivity. Expected number of clusters $\nKlaster = 4$.}
 	\label{fig:corners:1000g}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/circles50000e_s_monochrome_p_only.png}
+	\includegraphics[width=0.5\textwidth]{\graf/circles50000e_s_monochrome_p_only.png}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \circles\ o rozmiarze \num{50000} i euklidesowej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
    \caption{Results of clustering \MojAlg{} for the \circles{} dataset of size \num{50000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 2$.}
 	\label{fig:circles:50000e}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/crescents5000e_s_monochrome_p_only.png}
+	\includegraphics[width=0.5\textwidth]{\graf/crescents5000e_s_monochrome_p_only.png}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \crescents\  o rozmiarze 5000 i wykładniczej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
    \caption{Results of clustering \MojAlg{} for the \crescents{} dataset of size \num{5000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 2$.}
 	\label{fig:crescents:5000e}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/laguna1000e_s_monochrome_p_only.pdf}
+	\includegraphics[width=0.5\textwidth]{\graf/laguna1000e_s_monochrome_p_only.pdf}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \laguna\  o rozmiarze 1000 i wykładniczej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
    \caption{Results of clustering \MojAlg{} for the \laguna{} dataset of size \num{1000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 3$.}
 	\label{fig:laguna:1000e}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=\textwidth]{\graf/blobs1000e_s_monochrome.pdf}
+	\includegraphics[width=0.5\textwidth]{\graf/blobs1000e_s_monochrome.pdf}
 	%\caption{Efekty wykonania grupowania \MojAlg\ dla danych \laguna\  o rozmiarze 1000 i wykładniczej relacji miedzy liczbami rozmytymi, przy łaczności \SingleLinkage{}.}
 	\caption{Results of clustering \MojAlg{} for the \blobs{} dataset of size \num{1000} and exponential relation between fuzzy numbers, with \SingleLinkage{} connectivity.  Expected number of clusters $\nKlaster = 3$.}
 	\label{fig:blobs:1000e}
-\end{figure*}
+\end{figure}
 
 %\begin{figure}
 %	\centering
@@ -1487,15 +2089,15 @@ This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present t
 %   \caption{Membership of points to clusters for the \laguna{} dataset.}
 %   \label{fig:laguna-blue}
 %\end{figure}
-\begin{figure*}
+\begin{figure}
 	\centering
-	\includegraphics[width=0.95\textwidth]{\graf/laguna1000_gray.png}\\
+	\includegraphics[width=0.5\textwidth]{\graf/laguna1000_gray.png}\\
 	(a)\\[0.3cm]
-	\includegraphics[width=0.95\textwidth]{\graf/laguna40000_gray.png}\\
+	\includegraphics[width=0.5\textwidth]{\graf/laguna40000_gray.png}\\
 	(b)
 	\caption{Membership of points to clusters for the \laguna{} dataset: \num{1000} points (a), \num{40000} data points (b).}
 	\label{fig:laguna-blue}
-\end{figure*}
+\end{figure}
 
 
 %\begin{figure}
@@ -1561,16 +2163,18 @@ This is why Fig. \ref{fig:brightkite}(a) and Fig. \ref{fig:gowalla}(a) present t
 
 \section{Summary}
 
-The paper presents a novel granular algorithm for hierarchical agglomerative clustering \MojAlg. 
-Crisp agglomerative algorithm suffer from high computational complexity. 
+
+The paper presents a novel granular algorithm for hierarchical agglomerative clustering \MojAlg\ with granules based on \efn s.
+Crisp agglomerative algorithms suffer from high computational complexity. 
 This feature makes them unsuitable for large data sets. 
-\MojAlg\ reduces the size of the input data without loosing inFORmation. 
-The original input data points are aggregated into inFORmation granules. 
-The algorithm applies granules based on \efn s.
+\MojAlg\ reduces the size of the input data while preserving the information represented in granules. 
+The original input data points are aggregated into information granules. 
+The algorithm runs on granules based on \efn s.
 The \efn s enable arithmetic operations with\-out any need for any iterative procedures. 
 They are computationally efficient and avoid the fuzziness spread problem: the fuzziness of \efn s does not increase with the number of operations.
 All these features make the granular algorithm suitable to handle large dataset and simultaneously producing clusters analogous to those elaborated by crisp agglomerative clustering algorithms.
-
+Experiments show that the proposed algorithm is significantly faster than its strict counterpart.
+Simultaneously, the elaborated clusters are statistically indistinguishable from the clusters returned by the strict agglomerative clustering algorithm.
 
 The Python implementation of the \MojAlg\ algorithm is available from the public GitHub repository \repo.
 
