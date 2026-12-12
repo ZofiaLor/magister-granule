@@ -250,44 +250,40 @@ The paper is accompanied with numerical examples.
 
 \section{Introduction}
 
-Clustering is a very common technique of the unsupervised data analysis. 
-It has been widely used in many applications.
-Many techniques and algorithms have been proposed, implemented, and used. 
+Clustering is a very common technique in unsupervised data analysis that has been widely applied across numerous domains.
+Over the years, many clustering techniques and algorithms have been proposed, implemented, and utilized.
 
-The idea of data clustering is the partition of data into groups.
-Items in the same group are more similar to each other than to those in other groups. 
-The similarity is usually defined by a distance function.
-Commonly the Euclidean distance is used, but other distance functions can be applied as well. 
+The core idea of data clustering is to partition data into groups such that items within the same group are more similar to each other than to those in other groups.
+This similarity is usually defined by a distance function—most commonly the Euclidean distance, though other metrics can be applied as well.
 
-Multiple clustering techniques have been proposed in the literature.
-One of them is the hierarchical clustering.
-In the ascending hierarchical clustering, each data item is initially assigned to a separate cluster. 
-Then, the closest clusters are merged into one cluster.
-This technique is not complicated, however it has a high time complexity, which is in general $O(n^3)$, where $n$ is the number of data items.
-This may be a bottleneck in large data sets. 
+Among the various clustering techniques proposed in the literature, hierarchical clustering is a prominent example.
+In ascending (agglomerative) hierarchical clustering, each data item is initially assigned to a separate cluster, and the closest clusters are iteratively merged into one.
+While conceptually straightforward, this technique suffers from high time complexity—generally $O(n^3)$, where $n$ is the number of data items—creating a significant bottleneck for large-scale datasets.
 
-This problem can be addressed with granular computing. 
-Granular computing (GrC) is a paradigm of data analysis with informative granules. 
-The data are gathered in granules and the granules are an input of further algorithms. 
-The representation of granules heavily depends on the application. 
-Commonly sets, fuzzy sets, rough sets, intervals and many other are used for granules. 
+A common workaround for large datasets is to reduce their size via random sampling, though this inevitably leads to information loss.
+A more effective way to address this bottleneck is through granular computing (GrC)—a paradigm of data analysis based on information granules.
+In this approach, data items are grouped into granules, which then serve as the input for subsequent algorithms.
+The representation of these granules heavily depends on the application, with sets, fuzzy sets, rough sets, and intervals being among the most common choices.
 
-Unfortunately, the application of fuzzy sets as a representation of granules is not straightforward  for mathematical operations. 
-Commonly, Zadeh's extension principle is used to elaborate the results, which causes three main problems \cite{id:Siminski2026Arithmetic}. 
-First, for some fuzzy sets (eg. Gaussian fuzzy sets), iterative numerical procedures are needed because the operations cannot be presented with closed-form formulae. 
-Second, for certain fuzzy sets and operations (eg. multiplication with triangular fuzzy sets), the fuzzy set resulting from an operation does not preserve the properties of the operands, meaning that the set of fuzzy numbers with operations is not complete. 
-Finally, multiple arithmetical operations cause a spread of fuzziness; the more operations are run, the more fuzzy the result becomes, eventually moving even beyond reasonable interpretability.
+Unfortunately, using fuzzy sets to represent granules is not straightforward when performing mathematical operations.
+Typically, Zadeh's extension principle is used to compute the results, which introduces three main challenges \cite{id:Siminski2026Arithmetic}.
+First, for certain fuzzy sets (e.g., Gaussian fuzzy sets), iterative numerical procedures are required because the operations cannot be expressed in closed-form formulae.
+Second, for specific fuzzy sets and operations (e.g., the multiplication of triangular fuzzy sets), the resulting fuzzy set does not preserve the properties of the operands, meaning the set of fuzzy numbers is not closed under these operations.
+Finally, repeated arithmetical operations cause a spread of fuzziness; the more operations are performed, the fuzzier the result becomes, eventually moving beyond reasonable interpretability.
 
-In this paper, we would like to address these three problems.
-We would like to use granular approach to accelerate hierarchical clustering algorithms with extensional fuzzy numbers that are a computationally effective formalism of fuzzy numbers.
+To bypass these computational and mathematical hurdles, one can rely solely on granule centers—an approach that is particularly straightforward when using algorithms like Fuzzy C-Means (FCM).
+However, a cluster center alone fails to capture the size (cardinality) and fuzziness of a granule, resulting in the loss of this valuable structural information.
 
-In the paper, we use the following mathematical notation.
+In our approach, we bridge this gap by representing the fuzzy granules with \efn s. 
+This preserves information regarding both the location and the fuzziness of each granule without the problems mentioned above.
+Information about granules fuzziness may influence the merging order during agglomerative clustering, with the impact of granule fuzziness controlled by the $\xi$ parameter.
+
+Throughout this paper, we use the following mathematical notation.
 Numbers and scalars are denoted with italics ($\Przyklad$).
-Lowercase bolds ($\wPrzyklad$) represent vectors and arrays.
-Uppercase bolds ($\mPrzyklad$) are matrices.
-Blackboard bolds ($\zPrzyklad$) stand for sets.
+Lowercase bold symbols ($\wPrzyklad$) represent vectors and arrays.
+Uppercase bold letters ($\mPrzyklad$) are matrices.
+Blackboard bold symbols ($\zPrzyklad$) stand for sets.
 Uppercase italics ($\nPrzyklad$) represent cardinalities of sets ($\nPrzyklad = |\zPrzyklad|$) or lengths of vectors ($\wPrzyklad = [\Przyklad_1, \ldots, \Przyklad_\nPrzyklad]$).
-
 
 \section{Related works}
 
@@ -2175,6 +2171,7 @@ They are computationally efficient and avoid the fuzziness spread problem: the f
 All these features make the granular algorithm suitable to handle large dataset and simultaneously producing clusters analogous to those elaborated by crisp agglomerative clustering algorithms.
 Experiments show that the proposed algorithm is significantly faster than its strict counterpart.
 Simultaneously, the elaborated clusters are statistically indistinguishable from the clusters returned by the strict agglomerative clustering algorithm.
+The impact of fuzziness of information granules on the order of merging of granules can be controlled by the $\xi$ parameter.
 
 The Python implementation of the \MojAlg\ algorithm is available from the public GitHub repository \repo.
 
