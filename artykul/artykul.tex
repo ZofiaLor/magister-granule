@@ -82,7 +82,7 @@
 \newcommand{\MojAlg}{\procedura{GrAgglo}}
 \newcommand{\MojHierAlg}{\procedura{FuzzyAgglo}}
 \newcommand{\CtoG}{\procedura{ClustersToGranules}}
-\newcommand{\FuzzyAggregation}{\procedura{FuzzyAggregation}}
+\newcommand{\FuzzyAggregation}{\procedura{FuzzyAggr}}
 \newcommand{\FindIndicesOfTheClosestGranules}{\procedura{FindIndices}}
 \newcommand{\MinimumRozmyte}{\procedura{FuzzyMin}}
 \newcommand{\MaximumRozmyte}{\procedura{FuzzyMax}}
@@ -888,7 +888,7 @@ In our approach, the granules are represented as extensional fuzzy numbers.
 % 	\end{algorithmic}
 % \end{algorithm}
  
- \ksremark{Co oznacza parameter $\wPunkt$ w linii \ref{alg:p} w alg. \ref{alg:MojAlg}?} \zlremark{Czy tak jest w porzadku?}
+
 %  \begin{algorithm}[!t]
 %  	\caption{\MojAlg{} -- granular agglomerative hierarchical clustering}
 %  	\label{alg:MojAlg}
@@ -937,18 +937,19 @@ In our approach, the granules are represented as extensional fuzzy numbers.
  		\ENDFOR
  		\ENDFOR\label{alg:MojAlg:loop:end} 
  		\STATE $n \gets \nGranula$ \COMMENT{each granule is a separate cluster}
-		\STATE $\wPunkt \gets [1, 2, ..., n - 1, n]$ \COMMENT{indices that will be looped through when finding closest granules}
-		\STATE $\wLabel \gets [1, 2, ..., n - 1, n]$ \COMMENT{labels: granule $\Granula_k$ is labelled $\Label_k$}
+		\STATE $\wPunkt \gets [1, 2, ..., n - 1, n]$ \COMMENT{indices that will be looped through when finding closest granules}\label{alg:MojAlg:p}
+		\STATE $\wLabel \gets [1, 2, ..., n - 1, n]$ \COMMENT{labels: granule $\Granula_k$ is labelled $\Label_k$}\label{alg:MojAlg:l}
  		\WHILE{$n > \nKlaster$}\label{alg:MojAlg:WHILE:begin}
  		\STATE $i,j \gets $ \CALL{\FindIndicesOfTheClosestGranules}{$\mDistance, \wPunkt, \Relacja, \xi$}\label{alg:p} \COMMENT{$O(\nGranula^2)$, Alg. \ref{id:alg:fuzzy-argmin}}\label{alg:MojAlg:closest}
  		\STATE $\wPunkt \gets \wPunkt \setminus j$ 
  		\FOR{each index $\Punkt$ in $\wPunkt$}
- 		\STATE $\mDistance[i, p] = \mDistance[p, i] = $ \CALL{\MinimumRozmyte}{$\mDistance[i, \Punkt], \mDistance[j, \Punkt], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
+ 		\STATE merger $\gets$ \CALL{\FuzzyAggregation}{$\mDistance[i, \Punkt], \mDistance[j, \Punkt], \Relacja, \xi$} \label{alg:MojAlg:aggregation}
+ 		\STATE $\mDistance[i, p] \gets \mDistance[p, i] \gets $ merger
  		\ENDFOR
  		\STATE change each label of value $j$ in vector $\wLabel$ to value $i$
  		\STATE $n \gets n - 1$ \COMMENT{update the number of clusters}\label{alg:MojAlg:n}
  		\ENDWHILE\label{alg:MojAlg:WHILE:end}
-		\STATE map labels in vector $\wLabel$ to sequential numbers
+		\STATE map labels in vector $\wLabel$ to sequential numbers \label{alg:MojAlg:map}
  	\end{algorithmic}
  \end{algorithm}
  
@@ -991,7 +992,7 @@ where
 $ {\Granula_{1\Atrybut}}_{\relS \left( \Granula_{1\Atrybut} \right)} $
 is the \efn\ representing the $\Atrybut$-th attribute.
 
-
+\ksremark{W tym miejscu musimy napisac o $\wPunkt$ z linii \ref{alg:MojAlg:p} i $\wLabel$ z linii \ref{alg:MojAlg:l}.}
 
 The crucial part of the algorithm is the  loop (lines \ref{alg:MojAlg:WHILE:begin}--\ref{alg:MojAlg:WHILE:end}) that implements the agglomerative hierarchical clustering of granules.
 In each iteration of the loop, the two closest granules are searched for in the distance matrix $\mDistance$ (line \ref{alg:MojAlg:closest}).
@@ -1008,6 +1009,8 @@ To get the boolean value, the fuzzy interval value is thresholded with the $\xi$
 Having found the closest granules, the algorithm merges them into one and updates the distance matrix $\mDistance$ according to the selected type of aggregation method in the \FuzzyAggregation{} procedure (line \ref{alg:MojAlg:aggregation}).
 In the granular single-linkage method, the fuzzy minimum operation (\MinimumRozmyte, Alg. \ref{id:alg:fuzzy-min}) is used, while in the granular complete-linkage method, the fuzzy maximum operation (\MaximumRozmyte, Alg. \ref{id:alg:fuzzy-max}) is used.
 Thus, each iteration reduces the number of granules by one (line \ref{alg:MojAlg:n}), until the expected number of clusters $\nKlaster$ is reached.
+\ksremark{Tutaj musimy napisac troche wiecej o linii \ref{alg:MojAlg:map}. Moze jakis przyklad?}
+
 
 The granulation of the input data $\zX$ with the FCM algorithm and transformation of clusters into granules has a time complexity of $O(\nX\nGranula\nAtrybut\nIteracja)$, where $\nX$ is the number of data points and $\nGranula$ number of granules, $\nAtrybut$ stands for the number of attributes (constant for each dataset), and $\nIteracja$ is the number of iterations of the granulation procedure (constant).
 The most time-consuming part of the agglomerative clustering algorithm is the while loop, which has to be executed $\nGranula - \nKlaster$ times. 
@@ -1025,6 +1028,7 @@ We use the FCM algorithm for granulation of input data. This step introduces ran
  
  %Liczby rozmyte stanowia rozszerzenie liczb ostrych, wiec każda arytmetyczne i logiczna operacja rozmyta zwraca poprawny wynik również wtedy, gdy ich parametrami sa liczby, dla których $p=0$. Implementacja operacji $=_\nPodobienstwo$ w przypadku, gdy obydwie liczby sa ostre, wykonuje zwykła, ostra operacje logiczna $=$, w przeciwnym razie wystapiłoby dzielenie przez 0. Operacja zwraca 1, jeżeli liczby sa równe, 0, jeżeli nie sa zamiast wartości logicznych odpowiednio prawda lub fałsz.
  
+ \ksremark{Teraz nasunely mi sie watpliwosci. Algorytm zwraca etykiety klastrow, ale one moga byc inne niz oryginalne etykiety w tym znaczeniu, ze oryginalnie klaster ma numer 1, a algorytm zwroci dla tego samego klastra inna wartosc. Jak to potem jest dopasowywane?}
  
  
  \begin{algorithm}[t]
@@ -1032,7 +1036,7 @@ We use the FCM algorithm for granulation of input data. This step introduces ran
  	\label{id:alg:fuzzy-argmin}
  	\begin{algorithmic}[1]
  		\REQUIRE $\mDistance$: matrix of \efn s
- 		\REQUIRE $\wPunkt$: vector of $\mDistance$'s indices to loop through, other indices are skipped \ksremark{Tego nie rozumiem.} \zlremark{Czy tak jest w porzadku?}, 
+ 		\REQUIRE $\wPunkt$: vector of $\mDistance$'s indices to loop through, other indices are skipped \ksremark{Tego nie rozumiem.} \zlremark{Czy tak jest w porzadku?}\ksremark{Jak w tresci (wyzej) wyjasnimy $\wPunkt$, to tutaj juz nie bedziemy w ogole tego jakos szerzej objasniac.}, 
  		\REQUIRE $\Relacja$: type of relation
  		\REQUIRE $\xi$: threshold 
  		\STATE minimum $\gets \infty_{S(0)}$  \COMMENT{\efn}

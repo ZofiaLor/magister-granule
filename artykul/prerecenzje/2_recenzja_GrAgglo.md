@@ -61,7 +61,6 @@ Brakuje ponadto:
 
 ## 4. Priorytety przed wysłaniem
 
-1. Doprecyzować algorytm (punkt 1.5).
 2. Dodać ablację na samych centrach (1.6) i porównanie z BIRCH (1.7).
 3. Przejść na ARI i NMI (1.3).
  
