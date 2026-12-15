@@ -1003,13 +1003,16 @@ Comparison operators
 \eqref{eq:leqslantS}
  for the \efn s do not return true or false values, but values from $[0,1]$ interval. 
 To get the boolean value, the fuzzy interval value is thresholded with the $\xi$ parameter.
+The $\wPunkt$ vector is used to limit the search without modifying the distance matrix $\mDistance$. Only the indices in the vector are taken into account and in each iteration a single index is removed from the pool.
 %Higher values of $\xi$ diminish the importance and influence of fuzziness on the results of comparison.
  
 
 Having found the closest granules, the algorithm merges them into one and updates the distance matrix $\mDistance$ according to the selected type of aggregation method in the \FuzzyAggregation{} procedure (line \ref{alg:MojAlg:aggregation}).
 In the granular single-linkage method, the fuzzy minimum operation (\MinimumRozmyte, Alg. \ref{id:alg:fuzzy-min}) is used, while in the granular complete-linkage method, the fuzzy maximum operation (\MaximumRozmyte, Alg. \ref{id:alg:fuzzy-max}) is used.
-Thus, each iteration reduces the number of granules by one (line \ref{alg:MojAlg:n}), until the expected number of clusters $\nKlaster$ is reached.
+Thus, each iteration reduces the number of granules \zlremark{clusters?} by one (line \ref{alg:MojAlg:n}), until the expected number of clusters $\nKlaster$ is reached.
+Granules belonging to the same cluster have the same values in the label vector $\wLabel$: a granule $i$ has the label $\wLabel[i]$. Before the clusterization, each granule belongs to its own cluster, so $\wLabel$ has $\nGranula$ unique values, after the clusterization there is $\nKlaster$ clusters and thus $\nKlaster$ unique values in $\wLabel$.
 \ksremark{Tutaj musimy napisac troche wiecej o linii \ref{alg:MojAlg:map}. Moze jakis przyklad?}
+Quality analysis methods, such as confusion matrices, often expect labels to be sequential numbers. Line \ref{alg:MojAlg:map} ensures this label format. For instance, a clusterization of 10 granules into 3 clusters might result in $\wLabel$ vector $[2, 5, 5, 9, 5, 2, 9, 2, 5, 5]$, which is then mapped to $[0, 1, 1, 2, 1, 0, 2, 0, 1, 1]$.
 
 
 The granulation of the input data $\zX$ with the FCM algorithm and transformation of clusters into granules has a time complexity of $O(\nX\nGranula\nAtrybut\nIteracja)$, where $\nX$ is the number of data points and $\nGranula$ number of granules, $\nAtrybut$ stands for the number of attributes (constant for each dataset), and $\nIteracja$ is the number of iterations of the granulation procedure (constant).
@@ -1027,8 +1030,6 @@ We use the FCM algorithm for granulation of input data. This step introduces ran
 % Wyjściem tego kroku jest zbiór granul $\zGranula$ -- obiektów posiadajacych liste $\Atrybut$-elementowa liczb rozmytych, które z kolei zawieraja inFORmacje o wartościach $x$ i $p$. Granule nie maja na stałe określonego kształtu rozszerzalnych liczb rozmytych, które składaja sie na ich wymiary. Kształt jest wiec parametrem dla operacji logicznych na nich wykonywanych. Złożoność czasowa tego kroku wynosi $O(\nX\nGranula)$
  
  %Liczby rozmyte stanowia rozszerzenie liczb ostrych, wiec każda arytmetyczne i logiczna operacja rozmyta zwraca poprawny wynik również wtedy, gdy ich parametrami sa liczby, dla których $p=0$. Implementacja operacji $=_\nPodobienstwo$ w przypadku, gdy obydwie liczby sa ostre, wykonuje zwykła, ostra operacje logiczna $=$, w przeciwnym razie wystapiłoby dzielenie przez 0. Operacja zwraca 1, jeżeli liczby sa równe, 0, jeżeli nie sa zamiast wartości logicznych odpowiednio prawda lub fałsz.
- 
- \ksremark{Teraz nasunely mi sie watpliwosci. Algorytm zwraca etykiety klastrow, ale one moga byc inne niz oryginalne etykiety w tym znaczeniu, ze oryginalnie klaster ma numer 1, a algorytm zwroci dla tego samego klastra inna wartosc. Jak to potem jest dopasowywane?}
  
  
  \begin{algorithm}[t]
@@ -1427,6 +1428,9 @@ Each data item $\wX_i$ is assigned to the $j$-th granule such that the value of 
 Two arrays of labels are compared: the first one is the array of labels $\wEtykieta_\X$ elaborated by the \MojAlg{} algorithm or the general agglomerative hierarchical clustering algorithm, and the second one is the array of expected labels $\wEtykietaExp_\X$.
 Thus we get the multiclass classification problem and we use the confusion matrix $\mConfusionMatrix \left(\wEtykieta_\X, \wEtykietaExp_\X\right)$ to measure the quality of clustering of either algorithm. 
 The expected labels $\wEtykietaExp_\X$ are considered as the ground truth, while the labels $\wEtykieta_\X$ elaborated by \MojAlg{} or the crisp agglomerative hierarchical clustering algorithm are considered as predicted labels.
+ 
+ \ksremark{Teraz nasunely mi sie watpliwosci. Algorytm zwraca etykiety klastrow, ale one moga byc inne niz oryginalne etykiety w tym znaczeniu, ze oryginalnie klaster ma numer 1, a algorytm zwroci dla tego samego klastra inna wartosc. Jak to potem jest dopasowywane?} \zlremark{Tak to jest rozwiazywane}
+A caveat that needs to be commented upon is the fact that the labels evaluated by \MojAlg{} might be numbered differently from the expected labels, e.g. the same cluster might be labelled "0" in one array and "2" in the other. To resolve this, the confusion matrix is permuted such that the values on its main diagonal are maximized.
 
 The total accuracy $\accuracy$ is elaborated from the confusion matrix $\mConfusionMatrix = \{\ConfusionMatrix_{ij}\}$ as
  \begin{align}
